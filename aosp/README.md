@@ -77,3 +77,25 @@ python3 outputs/Aster/projection.py 192.168.1.212:5555
 The earlier device inventory reported Wi-Fi ID `C8A1:0082`. The [Linux T08 profile](https://github.com/well0nez/allwinner-h713-linux/blob/main/boards/hy300-t08/README.md) lists `5449:0145`. Check the live result before choosing drivers. Missing fields remain unknown. Even a matching ID cannot establish panel timing, board revision, boot compatibility or recovery support.
 
 Aster records corners clockwise from top left. Map bottom corners by name when comparing driver data. Keep Android factory zoom separate from the optional vendor aspect hint `zoom_scale`. The [other HY300 Android study](https://github.com/carlosbrito92/hy300-projector-re/blob/main/DOCUMENTACAO-PROJETOR.md) concerns a different build. Verify the compositor and vendor interfaces on this unit before planning system-wide correction. Keep the original firmware and a verified recovery path before testing any board image.
+
+## April T08 firmware development build
+
+This offline workflow produces a **pre-signing ext4 filesystem only**. Never flash it. It is missing the Android Verified Boot tree, error correction data, signed parent metadata and device packaging. The input is the user-supplied April 19 Android 11 IMAGEWTY file. Its local SHA-256 identifies the exact build used for testing and does not establish provenance or a match to the July projector.
+
+The extractor checks the sparse super image and the single linear product_a extent against the logical partition table, then checks the entire image digest. The builder requires the exact stock product hash. It works without mounts and keeps the source unchanged. It adds a regular system APK under /product/app and a boot animation under /product/media with the stock system file context. It keeps the original Home, does not grant privileged permissions and does not force the Home preference. The factory boot logo and Android's actual animation selection are separate. Mac-assisted features still require the companion.
+
+Use Python 3.10+, Pillow, bsdtar with RAR5 support, e2fsprogs, OpenJDK and Android SDK build tools. Allow at least 2 GiB free. From the repository root on the development Mac, with RAR set to the original archive path, use new output paths for each run.
+
+```bash
+set -eo pipefail
+export JAVA_HOME=/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home
+export PATH="/opt/homebrew/opt/e2fsprogs/sbin:$HOME/Library/Android/sdk/build-tools/36.0.0:$PATH"
+bash outputs/Aster/build.sh
+bsdtar -xOf "${RAR:?}" HY300_T08_OTA_2024-04-19-2028.img | python3 -B aosp/t08_extract.py work/april-product.img
+python3 -B aosp/t08_product.py work/april-product.img outputs/Aster-T08-Lab
+python3 -B aosp/t08_check.py outputs/Aster-T08-Lab
+```
+
+Keep the resulting vendor files private. The manifest records the local input and output digests. The checks verify filesystem consistency, APK signature and package, and the boot ZIP. They cannot verify bootability or live hardware. Before any release, validate board and panel compatibility, use a trusted vendor signing and packaging process and establish a recovery path for the installed build.
+
+The April image carries the stock product hashtree descriptor directly in signed top-level vbmeta.fex. Its 240 bytes matched the descriptor in the original product footer metadata. A signed APK alone cannot update that binding.
