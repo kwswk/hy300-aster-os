@@ -49,3 +49,6 @@ __pycache__/
 
 !/work/test_projection.py
 !/work/test-fit.cjs
+
+!/work/listapps.py
+!/work/auditapps.py

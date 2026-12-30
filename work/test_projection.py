@@ -39,3 +39,14 @@ for sample,expected in [('vendor=0xc8a1\ndevice=0x0082',False),('vendor=5449\nde
  report=projection.inspect(lambda cmd:props+values if cmd==projection.PROBE else sample)
  assert report['linuxProfileWifi']['matches'] is expected
 print('Wi-Fi ID comparison passed, including unavailable data.')
+
+def status_fixture(command):
+    if command == projection.PROBE:
+        return props
+    for prop in ('ro.boot.flash.locked','ro.boot.verifiedbootstate','ro.boot.vbmeta.device_state','init.svc.qw','init.svc.dbgserver'):
+        assert prop in command
+    return 'ro.boot.flash.locked=1\ninit.svc.qw=stopped\ninit.svc.dbgserver=\n'
+hw=projection.inspect(status_fixture)['hardware']
+assert hw['init.svc.qw']=='stopped' and hw['init.svc.dbgserver'] is None
+assert hw['ro.boot.flash.locked']=='1'
+print('Read-only boot and service status checks passed.')

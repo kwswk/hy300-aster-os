@@ -102,6 +102,25 @@ The April image carries the stock product hashtree descriptor directly in signed
 
 ### April privacy build
 
-The builder now excludes the exact April SN_and_MAC utility (com.hotack.writesn) and both compiled artifacts. The utility requests Internet and boot permissions. Its package name appears in [community reports](https://github.com/micha102/hy300pro-debloat), but the April APK did not establish proxy activity. The omission is precautionary. The factory test application refers to it, so its identifier provisioning function may be unavailable. Ordinary projection and device setup still require hardware tests.
+The builder retains SN_and_MAC by default for compatibility. Add `--exclude-factory` to the product build to clear and verify the April utility’s data blocks and compiled artifacts in the private working copy before unlinking them. The stock copy stays intact. The utility requests Internet and boot permissions. Its package name appears in [community reports](https://github.com/micha102/hy300pro-debloat), but the April APK did not establish proxy activity. The omission is precautionary. The factory test application refers to it, so its identifier provisioning function may be unavailable. Ordinary projection and device setup still require hardware tests.
 
-The offline review compared 106 stock APKs (86 system, 19 product including overlays, one vendor overlay) against the four package names and SHA-256 values in [the HY300 Pro+ report](https://github.com/zane-programs/reversing-with-claude-code/blob/master/projector-malware/FINDINGS.md). None matched. The OTA updater is a separate component and remains present. Static checks cannot exclude repackaged code, native services, runtime downloads or differences in the July installation. The previous lab artifact predates this exclusion. Use a fresh output folder such as outputs/Aster-T08-Privacy.
+The offline review compared 106 stock APKs (86 system, 19 product including overlays, one vendor overlay) against the four package names and SHA-256 values in [the HY300 Pro+ report](https://github.com/zane-programs/reversing-with-claude-code/blob/master/projector-malware/FINDINGS.md). None matched. The OTA updater is a separate component and remains present. Static checks cannot exclude repackaged code, native services, runtime downloads or differences in the July installation. The previous lab artifact predates this exclusion. Use a fresh output folder for each variant.
+
+## Verification and audit
+
+Run the following after the signed app build. The first command packages the launcher and Mac helper only. The filesystem commands operate on a separate April development artifact.
+
+```bash
+python3 -B aosp/package_update.py
+python3 -B aosp/t08_product.py work/april-product.img outputs/Aster-T08-Privacy-v2 --exclude-factory
+python3 -B aosp/t08_check.py outputs/Aster-T08-Privacy-v2
+python3 -B work/auditapps.py outputs/Aster-T08-Privacy-v2/product.pre-avb.ext4 --out work/product-audit.json
+```
+
+Use the audit command separately on each available unmounted ext4 partition. It inventories files and symlinks, reads manifests and permissions, and searches native files, scripts, resources and bounded nested ZIPs. Check the errors and omissions arrays. Encrypted entries, very large archives and embedded filesystem payloads can be skipped. String matches include ordinary package names and common Android APIs. They require manual review. The product scan does not cover a live device, other partitions or runtime downloads.
+
+The generated manifest is a consistency record. It is not signed and cannot establish publisher trust. Keep the APK signing key private and verify the signing identity separately for deployment. The factory-test APK declares a boot receiver and calls WriteSN from a test activity. The April WriteSN manifest has no receiver or service. Validate first boot and provisioning before considering the exclusion build for hardware.
+
+To inspect the other April partitions, pipe the same original RAR member into `aosp/t08_extract.py` with `--partition system_a` or `--partition vendor_a` and a fresh destination. Run `work/auditapps.py` on each extracted image separately. Use `python3 -B aosp/test_t08.py` to test the rejection paths without any vendor images.
+
+The April /system/etc/init/qw.rc and /vendor/etc/init/dbgserver.rc request root services in core and late_start. This alone does not establish malicious behavior or July runtime state. The read-only projection report queries both init states and the reported verified boot properties. Missing values remain unknown.

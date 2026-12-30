@@ -1,5 +1,6 @@
-"""Stream one pinned IMAGEWTY build into an isolated product_a file. No device I/O."""
+"""Stream one pinned IMAGEWTY build into one isolated partition file. No device I/O."""
 import hashlib
+import argparse
 import struct
 import sys
 from pathlib import Path
@@ -12,7 +13,14 @@ def check(value):
     if not value:
         raise ValueError('Different build or malformed image')
 
-def extract(src, out):
+PARTITIONS = {
+    'system_a': (0,2048*512,3091616*512),
+    'vendor_a': (2,3094528*512,224320*512),
+    'product_a': (4,START,SIZE),
+}
+
+def extract(src, out, partition='product_a'):
+    slot,start,part_size=PARTITIONS[partition]
     digest = hashlib.sha256()
     pos = 0
     def read(n):
@@ -36,6 +44,7 @@ def extract(src, out):
     skip(base-pos)
     magic, major, minor, fh, ch, bs, blocks, count, crc = struct.unpack('<I4H4I',read(28))
     check((magic, major, fh, ch, bs, blocks, count) == (0xed26ff3a,1,28,12,4096,786432,5208))
+    check(minor == 0 and crc == 0)
     meta = bytearray(65536)
     offset = 0
     for _ in range(count):
@@ -49,9 +58,9 @@ def extract(src, out):
             data = read(n) if kind == 0xcac1 else fill*(n//4)
             if offset < len(meta):
                 meta[offset:min(offset+n,len(meta))] = data[:len(meta)-offset]
-            lo, hi = max(START,offset), min(START+SIZE,offset+n)
+            lo, hi = max(start,offset), min(start+part_size,offset+n)
             if hi > lo and kind != 0xcac3:
-                out.seek(lo-START)
+                out.seek(lo-start)
                 out.write(data[lo-offset:hi-offset])
             offset += n
             size -= n
@@ -60,19 +69,23 @@ def extract(src, out):
     check(meta[h:h+4] == b'0PLA')
     table = h+struct.unpack_from('<I',meta,h+8)[0]
     po,pn,pl,eo,en,el = struct.unpack_from('<6I',meta,h+80)
-    name,attrs,index,num,group = struct.unpack_from('<36s4I',meta,table+po+4*pl)
-    check(name.rstrip(b'\0') == b'product_a' and num == 1 and index < en)
-    check(struct.unpack_from('<QIQI',meta,table+eo+index*el) == (SIZE//512,0,START//512,0))
+    name,attrs,index,num,group = struct.unpack_from('<36s4I',meta,table+po+slot*pl)
+    check(name.rstrip(b'\0') == partition.encode() and num == 1 and index < en)
+    check(struct.unpack_from('<QIQI',meta,table+eo+index*el) == (part_size//512,0,start//512,0))
     skip(TOTAL-pos)
     check(not src.read(1) and digest.hexdigest() == SHA)
-    out.truncate(SIZE)
+    out.truncate(part_size)
 
 if __name__ == '__main__':
-    dest = Path(sys.argv[1])
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('dest',type=Path)
+    parser.add_argument('--partition',choices=PARTITIONS,default='product_a')
+    args=parser.parse_args()
+    dest=args.dest
     with dest.open('xb') as out:
         try:
-            extract(sys.stdin.buffer,out)
+            extract(sys.stdin.buffer,out,args.partition)
         except BaseException:
             dest.unlink()
             raise
-    print('Verified April source and extracted product_a')
+    print('Verified April source and extracted',args.partition)

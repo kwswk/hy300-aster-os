@@ -36,7 +36,7 @@ def conflict(profile,current):
 
 def inspect(sh):
     raw=sh(PROBE)
-    meta=sh("""for k in ro.product.model ro.product.device ro.product.board ro.board.platform ro.hardware ro.build.version.release ro.product.cpu.abilist ro.vendor.build.date.utc; do echo "$k=$(getprop "$k")"; done
+    meta=sh("""for k in ro.product.model ro.product.device ro.product.board ro.board.platform ro.hardware ro.build.version.release ro.product.cpu.abilist ro.vendor.build.date.utc ro.boot.flash.locked ro.boot.verifiedbootstate ro.boot.vbmeta.device_state init.svc.qw init.svc.dbgserver; do echo "$k=$(getprop "$k")"; done
 echo "kernel=$(uname -r)"
 echo "soc=$(cat /proc/device-tree/model 2>/dev/null | tr -d '\\000')"
 echo "emmcSectors=$(cat /sys/block/mmcblk0/size 2>/dev/null)"
