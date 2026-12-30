@@ -295,7 +295,14 @@ public class Home extends Activity {
                 int x=70+n*231,y=346;
                 boolean on=pos==8+n;
                 int fg=on?0xff091b29:white;
+                boolean vacant=fav[n].isEmpty();
                 if(on)box(c,x-4,y-4,222,131,white);
+                if(vacant&&!on){
+                    box(c,x,y,214,123,0xff16243a);
+                    p.setColor(0xffacbfd9);p.setStrokeWidth(4);
+                    c.drawLine(x+90,y+61,x+124,y+61,p);c.drawLine(x+107,y+44,x+107,y+78,p);
+                    continue;
+                }
                 box(c,x,y,214,123,on?mint:0xff1e304b);
                 if(badges[n]!=null){
                     Drawable icon=badges[n];icon.setBounds(x+75,y+11,x+139,y+75);icon.draw(c);
@@ -351,7 +358,7 @@ public class Home extends Activity {
                 if(id.equals(targets[5])){shell.launch(android.provider.Settings.ACTION_SETTINGS);return;}
             }
             try{startActivity(new Intent(Intent.ACTION_MAIN).setComponent(ComponentName.unflattenFromString(id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));}
-            catch(Exception e){Toast.makeText(getContext(),"Unavailable on this projector",0).show();}
+            catch(Exception e){Toast.makeText(getContext(),lab?"Unavailable in Aster Lab":"Unavailable on this projector",0).show();}
         }
         String[] tools={"Wi-Fi","Bluetooth","Projection","Audio","Phone","Performance","Miracast","Keyboard","System","Original home","Play Store","Power"};
         String[] audio={"Original","Dialogue","Cinema","Music","Night"};
@@ -404,14 +411,14 @@ public class Home extends Activity {
                     text(c,"Applies to supported Android output. HDMI may bypass effects.",74,596,22,0xffbdcadc,false);
                 }else text(c,"Audio   ·   "+sound+"           Phone   ·   "+(direct==null?"Off":"On"),74,600,25,mint,false);
             }else if(mode==5){
-                text(c,direct==null?"Direct remote is off":"Open on your phone over the same Wi-Fi",74,184,32,white,true);
+                text(c,direct==null?"Remote is off":lab?"Open on your computer after forwarding port 8788":"Open on your phone over the same Wi-Fi",74,184,32,white,true);
                 if(direct!=null){
                     text(c,"http://"+direct.address,74,270,48,mint,true);
                     text(c,"Pairing code    "+direct.pin,74,362,46,white,true);
                     if(direct.qr!=null)c.drawBitmap(direct.qr,980,172,null);
                     text(c,direct.connected()?(direct.bridge?"Connected   /   Full remote":"Connected   /   Aster"):"Ready to pair",780,90,23,mint,true);
-                    text(c,"Use the same remote in other apps while the Mac helper is online.",74,442,26,white,false);
-                    text(c,"Use on trusted Wi-Fi only. Turning off clears the code.",74,490,24,white,false);
+                    text(c,lab?"Use Home to return from another app. Volume and playback stay available.":"Use the same remote in other apps while the Mac helper is online.",74,442,26,white,false);
+                    text(c,lab?"Local emulator only. Turning off clears the code.":"Use on trusted Wi-Fi only. Turning off clears the code.",74,490,24,white,false);
                 }
                 text(c,direct==null?"OK   Start remote":"OK   Stop remote and forget phones",74,592,26,mint,true);
                 removeCallbacks(tick);postDelayed(tick,2000);
@@ -569,7 +576,7 @@ public class Home extends Activity {
             if(mode==16)return;
             box(c,320,300,640,120,0xff101b29);
             text(c,lab?"OK    Picture preview":"OK    Fine-tune by eye",365,352,29,mint,true);
-            text(c,"Adjust the white frame from your seat",365,391,22,white,false);
+            text(c,lab?"Check the border, then press OK to return":"Adjust the white frame from your seat",365,391,22,white,false);
         }
         Bitmap sky;
         void paintSky(Canvas c){
@@ -591,6 +598,12 @@ public class Home extends Activity {
                 return;
             }
             box(c,724,95,486,232,0xf5111d31);
+            if(lab){
+                text(c,"ASTER LAB    /    LOCAL REMOTE",755,147,21,mint,true);
+                text(c,direct.address,755,195,28,white,false);
+                text(c,direct.address.startsWith("127.")?direct.pin:"Starting…",755,269,48,white,true);
+                return;
+            }
             if(direct.qr!=null)c.drawBitmap(direct.qr,741,112,null);
             text(c,"PAIR PHONE",961,144,21,mint,true);
             text(c,"Scan on Wi-Fi",961,182,23,white,false);
@@ -623,12 +636,13 @@ public class Home extends Activity {
                 }
                 c.drawBitmap(sky,0,0,null);
                 boolean invite=direct!=null&&!direct.connected();
-                String title=pos<8?titles[pos]:caption[pos-8];
+                String title=pos<8?titles[pos]:fav[pos-8].isEmpty()?"Pin a favorite":caption[pos-8];
                 p.setTypeface(Typeface.DEFAULT_BOLD);p.setTextSize(invite?51:62);
                 text(c,android.text.TextUtils.ellipsize(title,new android.text.TextPaint(p),invite?624:1000,android.text.TextUtils.TruncateAt.END).toString(),70,204,invite?51:62,white,true);
-                text(c,pos<8?sub[pos]:badges[pos-8]==null&&fav[pos-8].equals(yt)?"Get YouTube for Android TV on Google Play":badges[pos-8]==null?"Choose an app to pin here":"OK   Open app      Menu   Change shortcut",73,253,invite?24:27,white,false);
+                text(c,pos<8?sub[pos]:badges[pos-8]==null&&fav[pos-8].equals(yt)?"Get YouTube for Android TV on Google Play":badges[pos-8]==null?"Press OK to choose an app for slot "+(pos-7):"OK   Open app      Menu   Change shortcut",73,253,invite?24:27,white,false);
                 pairCard(c);
-                text(c,"FAVORITE APPS",72,320,21,0xffbac7dc,true);
+                int count=0;for(String id:fav)if(!id.isEmpty())count++;
+                text(c,"FAVORITES    "+count+" / 5",72,320,22,mint,true);
                 drawFavorites(c);
             } else text(c,editing<0?"All apps":"Choose app for slot "+(editing+1),70,143,48,white,true);
             text(c,"✦  A S T E R    O S",72,68,27,mint,true);
@@ -656,7 +670,7 @@ public class Home extends Activity {
                 if(size<18){size=18;p.setTextSize(size);label=label.substring(0,p.breakText(label,true,158,null))+"…";}
                 text(c,label,x+80,y+71,size,fg,true);if(mode==0)c.restore();
             }
-            text(c,mode==0?"Menu   Edit favorite     ·     OK   Select":"Back   Home        "+(pos/12+1)+" / "+Math.max(1,(apps.size()+11)/12),72,697,21,0xffa8b8ce,false);
+            text(c,mode==0?(pos>=8?"Menu   Edit favorite     ·     OK   Select":"↑   Favorites     ·     OK   Open"):"Back   Home        "+(pos/12+1)+" / "+Math.max(1,(apps.size()+11)/12),72,697,21,0xffa8b8ce,false);
             removeCallbacks(tick);
             if(front){
                 long next=60000-System.currentTimeMillis()%60000;

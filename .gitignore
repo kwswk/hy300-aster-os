@@ -44,3 +44,5 @@ __pycache__/
 !/aosp/*.mk
 !/aosp/*.py
 !/aosp/*.sh
+
+!/PRODUCT.md

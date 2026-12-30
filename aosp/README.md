@@ -57,3 +57,11 @@ bash aosp/smoke.sh emulator-5554
 Test the default Home chooser, open Android settings, install a test APK, pin it and launch it. Confirm favorites survive a restart. The emulator uses local movies, display and storage shortcuts. The phone server starts disabled. Hardware picture controls and Mac-assisted correction require a physical device. The boot animation is scoped to the lab product.
 
 The emulator makefiles follow the [Android 11 x86_64 product](https://github.com/aosp-mirror/platform_build/blob/android-11.0.0_r1/target/product/aosp_x86_64.mk) and [Android product configuration guide](https://source.android.com/docs/setup/create/new-device). A successful offline stage or launcher test does not verify Soong, image generation or boot.
+
+### Local Lab remote
+
+In Aster Lab select Phone and press OK to enable the remote. With the emulator serial confirmed by the smoke test, run
+```bash
+adb -s emulator-5554 forward --no-rebind tcp:8788 tcp:8788
+```
+Open http://127.0.0.1:8788/ on the development computer and enter the code shown in Lab. Use this exact address so the browser origin matches. The Lab server listens on emulator loopback only. A physical phone cannot scan a loopback address. The physical projector still uses Wi-Fi pairing. In other apps Lab offers volume, playback and Home. Return to Aster to navigate. Stop the remote from Phone and remove the forwarding with `adb -s emulator-5554 forward --remove tcp:8788`.

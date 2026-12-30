@@ -43,6 +43,8 @@ final class Direct extends Thread {
         pool.shutdownNow();interrupt();
     }
     InetAddress local() throws Exception {
+        // Android emulator NAT hides guest Wi-Fi from the host. Use adb forward.
+        if(h.deck.lab)return InetAddress.getByName("127.0.0.1");
         NetworkInterface net=NetworkInterface.getByName("wlan0");
         if(net!=null)for(InetAddress a:Collections.list(net.getInetAddresses()))
             if(a instanceof Inet4Address&&a.isSiteLocalAddress())return a;
@@ -54,14 +56,15 @@ final class Direct extends Thread {
             if(ip==null){qr=null;address="Waiting for Wi-Fi";h.deck.postInvalidate();Thread.sleep(4000);continue;}
             try(ServerSocket srv=new ServerSocket(8788,4,ip)){
                 server=srv;srv.setSoTimeout(4000);
-                address=ip.getHostAddress()+":8788";makeCode();
+                address=ip.getHostAddress()+":8788";
+                if(h.deck.lab)h.deck.postInvalidate();else makeCode();
                 while(!stopped){
                     try{
                         final Socket s=srv.accept();
                         try{pool.execute(new Runnable(){public void run(){
                             try(Socket sock=s){
                                 sock.setSoTimeout(1800);
-                                if(!stopped&&sock.getInetAddress().isSiteLocalAddress())serve(sock);
+                                if(!stopped&&(h.deck.lab?sock.getInetAddress().isLoopbackAddress():sock.getInetAddress().isSiteLocalAddress()))serve(sock);
                             }catch(IOException ignored){}
                         }});}catch(java.util.concurrent.RejectedExecutionException ex){s.close();}
                     }catch(SocketTimeoutException e){if(!ip.equals(local()))break;}
@@ -114,6 +117,14 @@ final class Direct extends Thread {
         final String key=b.toString();
         if(key.equals("pair")&&!paired){reply(s,200,token.getBytes("US-ASCII"));return;}
         if(!paired){reply(s,403,empty);return;}
+        if(h.deck.lab){
+            // The emulator has no Mac bridge. Only expose native capabilities.
+            if(key.startsWith("fast:")){reply(s,400,empty);return;}
+            if(key.matches("(picture|cal|pad|live|text):.*|erase|enter|space|test")){reply(s,400,empty);return;}
+            if(!h.front&&!key.matches("home|minus|plus|play|leave|status|favorites:.*")){
+                reply(s,412,empty);return;
+            }
+        }
         if(key.startsWith("picture:")||key.startsWith("pad:")||key.startsWith("live:")||key.startsWith("fast:")){
             boolean reconnect=!connected();lastSeen=now;
             if(reconnect)h.deck.postInvalidate();
@@ -179,11 +190,11 @@ final class Direct extends Thread {
         boolean first=!connected();lastSeen=now;
         if(first)h.deck.postInvalidate();
         if(key.equals("status")){
-            if(h.deck.lab){reply(s,200,"Aster Lab".getBytes("UTF-8"));return;}
+            if(h.deck.lab){reply(s,200,(h.front?"Aster Lab":"Lab background").getBytes("UTF-8"));return;}
             bridge=Bridge.press(h,"status");
             reply(s,200,(bridge?"Full remote":h.front?"Aster controls":"Mac offline").getBytes("UTF-8"));return;
         }
-        if(!h.front&&!key.matches("minus|plus|play")){
+        if(!h.deck.lab&&!h.front&&!key.matches("minus|plus|play")){
             bridge=Bridge.press(h,key);
             if(bridge){reply(s,204,empty);return;}
             if(!key.equals("home")){reply(s,409,empty);return;}

@@ -23,5 +23,9 @@ def check():
                 with Image.open(io.BytesIO(z.read(entry))) as frame:
                     assert frame.size==(512,192)
                     frame.verify()
+        alternate=Path(tmp)/'relative/vendor/aster'
+        alternate.mkdir(parents=True)
+        subprocess.run(cmd[:4]+['home']+[str(Path(arg).resolve()) if not arg.startswith('--') else arg for arg in sys.argv[1:]],cwd=alternate,check=True)
+        assert (alternate/'home/Android.bp').is_file()
         print('Verified emulator inputs, overwrite refusal and 84 boot frames.')
 if __name__=='__main__':check()

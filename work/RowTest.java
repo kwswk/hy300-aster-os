@@ -113,6 +113,18 @@ public class RowTest{
    assertEquals("Movies",d.names[0]);
    for(String id:d.fav)assertEquals("",id);
    snap(d,"aster-lab-home");
+   Direct remote=new Direct(h);
+   assertEquals("127.0.0.1",remote.local().getHostAddress());
+   remote.address="127.0.0.1:8788";
+   h.front=false;
+   assertTrue(pins(remote,"status",remote.token).endsWith("Lab background"));
+   assertTrue(pins(remote,"up",remote.token).contains("412 Response"));
+   assertTrue(pins(remote,"home",remote.token).contains("204 Response"));
+   assertEquals(Home.class.getName(),Shadows.shadowOf(h).getNextStartedActivity().getComponent().getClassName());
+   assertTrue(pins(remote,"plus",remote.token).contains("204 Response"));
+   h.front=true;
+   assertTrue(pins(remote,"status",remote.token).endsWith("Aster Lab"));
+   assertTrue(pins(remote,"up","wrong").contains("403 Response"));
    d.select();assertEquals(0,d.editing);assertFalse(d.apps.contains("yt"));
    d.panel(8);assertEquals(3,h.shell.items.length);d.select();assertEquals(16,d.mode);
    d.panel(8);d.pos=1;d.select();assertEquals(2,d.mode);d.select();assertEquals(8,d.mode);

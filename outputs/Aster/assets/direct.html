@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{background:linear-gradient(#202940,#0a1120 55%);margin:auto;max-width:435px;min-height:100svh;padding:3svh 20px;color:#f6fbff;font:16px system-ui}header,section{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}header{color:#8df4dc;letter-spacing:3px}small{letter-spacing:0;color:#ced8eb}button{font:600 17px system-ui;color:inherit;background:#253550;border:0;border-radius:18px;height:clamp(48px,7svh,72px);flex:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:active{background:white!important;color:#132034;transform:scale(.94)}main{display:grid;grid-template-columns:repeat(3,1fr);width:min(80vw,33svh,340px);aspect-ratio:1;margin:2svh auto;border-radius:100%;background:#1e304b;overflow:hidden}main button{height:100%;background:none;font-size:26px;border-radius:50%}#ok{background:#8df4dc;color:#091b29;font-size:22px}p{color:#c0cfe6;font-size:14px;line-height:1.45}h3{font-size:12px;letter-spacing:2px;color:#8df4dc;margin-top:3vh}
 </style>
-<header><b>✦ ASTER OS</b><small id=status>HY300</small></header>
+<header><b>✦ ASTER OS</b><small id=status role="status">HY300</small></header>
 <form id=login><h1>Pair your phone</h1><p>Enter the eight digits shown on the projector’s Home screen.</p><input aria-label="Pairing code" required inputmode=numeric autocomplete=one-time-code maxlength=8 pattern="[0-9]{8}" placeholder="00000000"><button>Connect</button></form><div id=remote hidden>
 <div id="favs"><div class="favtitle"><b>FAVORITES</b><button id="change">Edit</button></div>
 <div id="strip"><button data-k="fav0" disabled><i>·</i><span>—</span></button><button data-k="fav1" disabled><i>·</i><span>—</span></button><button data-k="fav2" disabled><i>·</i><span>—</span></button><button data-k="fav3" disabled><i>·</i><span>—</span></button><button data-k="fav4" disabled><i>·</i><span>—</span></button></div>
@@ -92,8 +92,8 @@
 .edges svg{display:block;width:46px;margin:0 auto 6px;fill:none;stroke:#ced8eb;stroke-width:2;stroke-linejoin:round}
 .edges path+path{stroke:#8df4dc;stroke-width:4;stroke-linecap:round}
 </style>
-<section><button data-k=back>↩ Back</button><button data-k=home>Home</button><button data-k=menu>Menu</button></section>
-<section><button id=keyboard>Keyboard</button><button id="picture">Picture</button><button id="opt" aria-label="Calibrate · 邊位修正">Calibrate</button></section>
+<section id="nav"><button data-k=back>Back</button><button data-k=home>Home</button><button data-k=menu>Menu</button></section>
+<p id="resume" role="status" hidden>Another app is open. Tap Home to use the D-pad.</p>
 <div id="pq" hidden>
 <header><b>✦ PICTURE</b><button id="exitPQ">Remote</button></header>
 <p id="pqStatus" role="status"></p>
@@ -116,9 +116,10 @@
 <div id="inputbar"><button id="padMode" aria-pressed="false">Trackpad</button><button id="turbo" aria-pressed="false">Fast keys off</button></div>
 <div id="pad" hidden><b>＋</b><span>Slide to move · Tap to click</span><span>Two fingers to scroll or tap for Back</span></div>
 <p id="inputNote" role="status" hidden></p>
-<main><i></i><button data-k=up>▲</button><i></i><button data-k=left>◀</button><button id=ok data-k=ok>OK</button><button data-k=right>▶</button><i></i><button data-k=down>▼</button></main>
-<section><button data-k=minus>Vol −</button><button data-k=play>▶ Ⅱ</button><button data-k=plus>Vol +</button></section>
-<h3>PROJECTOR · 邊位修正</h3>
+<main aria-label="Navigation"><i></i><button data-k=up aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><i></i><button data-k=left aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id=ok data-k=ok>OK</button><button data-k=right aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><i></i><button data-k=down aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></main>
+<section id="media"><button data-k=minus>Vol −</button><button data-k=play aria-label="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14l9-7z M17 6v12 M21 6v12"/></svg></button><button data-k=plus>Vol +</button></section>
+<section id="tools"><button id=keyboard>Keyboard</button><button id="picture">Picture</button><button id="opt" aria-label="Calibrate · 邊位修正">Calibrate</button></section>
+<h3>Projector controls · 邊位修正</h3>
 <section><button data-k=grid>Test grid</button><button data-k=project>Alignment</button></section>
 <section><button data-k=airplay>AirPlay</button><button data-k=hdmi>HDMI</button></section>
 <section><button data-k=quick>Controls</button><button data-k=audio>Audio</button></section>
@@ -146,6 +147,33 @@ form{margin-top:14svh}h1{font-size:34px;letter-spacing:-1px}form button,input{wi
 #pad{border:1px solid #435773;border-radius:24px;background:radial-gradient(#425876 1px,transparent 1px) 0 0/16px 16px,#142239;height:31svh;min-height:164px;margin:2svh auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#bbd2e8;font-size:14px;text-align:center}
 #pad:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:7px}#pad b{color:#8df4dc;font-size:32px}
 #remote main[hidden]{display:none}#remote>section button{font-size:clamp(14px,4vw,17px)}
+
+/* Keep the primary controls together above the fold. */
+body{padding: max(12px,env(safe-area-inset-top)) clamp(12px,4.8vw,20px) max(18px,env(safe-area-inset-bottom))}
+#remote [hidden]{display:none!important}
+#remote>section,#inputbar{gap:8px}
+#remote>section button{height:clamp(48px,6.6svh,60px);border-radius:15px}
+#remote button:focus-visible{outline:3px solid #ffcf8c;outline-offset:2px}
+#remote button:disabled{opacity:.45}
+#favs{padding:0 0 12px;margin-bottom:12px}
+#strip span{font-size:clamp(11px,3vw,13px)}
+#change{min-width:48px;height:48px;text-align:right}
+#nav{margin-bottom:4px}
+#nav [data-k=home]{background:#324968}
+#remote main{margin:12px auto;width:min(75vw,clamp(188px,32svh,318px));background:#1d304b}
+#remote main svg,#media svg{width:28px;height:28px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.1;fill:none;vertical-align:middle}
+#media{margin-bottom:14px}
+#media [data-k=play]{background:#304766}
+#remote #inputbar{margin:0}
+#inputbar button,#liveKeys{min-height:48px}
+#resume{color:#ffda9e;margin:14px 0}
+#tools{padding-top:14px;border-top:1px solid #3b4d65}
+#remote>h3{font-size:15px;letter-spacing:.4px;margin:22px 0 12px}
+#remote.lab-away main,#remote.lab-away #favs,#remote.lab-away>h3,#remote.lab-away>h3~section{display:none}
+#remote.lab-away #nav [data-k=home]{background:#8df4dc;color:#091b29}
+#remote.lab-away #nav button:not([data-k=home]){display:none}
+@media(max-height:690px){#favs{padding-bottom:8px;margin-bottom:8px}#strip img,#strip i{max-width:48px}#remote main{margin:8px auto}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 <script>
 const form=document.querySelector('form'),panel=document.querySelector('#remote'),field=document.querySelector('input'),state=document.querySelector('small');
@@ -165,17 +193,24 @@ async function send(key){
   const fastKey=fastMode&&/^(up|down|left|right|ok|back|menu|home|play|plus|minus|enter|space|erase)$/.test(key);
   const r=await post(fastKey?'fast:'+key:key,token);
   if(r.status===403){save('');show(false);state.textContent='Pair again';return}
+  if(r.status===412){await send('status');return}
   if(!r.ok){state.textContent=r.status===409?'Check Mac helper':'Try again';if(key.startsWith('text:'))el('feedback').textContent='Could not confirm delivery. Check the field and Mac helper.';return}
   if(key.startsWith('text:')){if(btoaSafe(el('message').value)===key.slice(5))el('message').value='';el('feedback').textContent='Sent. Check the selected field on the projector.'}
   if(key==='status'){
    current=await r.text();show(true);syncPins();
-   const emulator=current==='Aster Lab';
+   const away=current==='Lab background';
+   const emulator=away||current==='Aster Lab';
+   if(away)current='Aster Lab';
+   panel.classList.toggle('lab-away',away);
+   el('resume').hidden=!away;
+   el('tools').hidden=emulator;
    for(const id of ['keyboard','picture','opt','inputbar'])el(id).hidden=emulator;
    document.querySelector('[data-k=airplay]').textContent=emulator?'Display':'AirPlay';
    document.querySelector('[data-k=hdmi]').textContent=emulator?'Movies':'HDMI';
    el('forget').previousElementSibling.textContent=emulator?'Emulator preview · Use the D-pad on Aster Home.':'Keep the Mac helper awake for navigation in other apps.';
   }
   if(key==='ok')setTimeout(syncPins,400);
+  if(current==='Aster Lab'&&key!=='status')setTimeout(ping,550);
   state.textContent=current||'Connected';
  }catch{state.textContent='Reconnecting…'}
 }
@@ -225,7 +260,7 @@ function toggle(name){
  el('typing').hidden=!type;el('keyboard').classList.toggle('active',type);
  editPins(false);if(type)el('message').focus()
 }
-el('keyboard').onclick=()=>toggle('typing');el('done').onclick=()=>toggle('');
+el('keyboard').onclick=()=>{toggle('typing');if(!el('typing').hidden)el('message').scrollIntoView({block:'center'})};el('done').onclick=()=>toggle('');
 el('change').onclick=()=>editPins(!editing);
 el('typeform').onsubmit=e=>{
  e.preventDefault();const value=el('message').value;

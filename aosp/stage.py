@@ -13,9 +13,9 @@ def main():
     parser.add_argument('--zxing', type=Path, help='ZXing Core 3.5.3 jar')
     parser.add_argument('--emulator',action='store_true',help='include Android 11 emulator product and boot animation')
     args = parser.parse_args()
-    if args.emulator and tuple(args.destination.parts[-3:])!=('vendor','aster','home'):
+    dst = args.destination.parent.resolve()/args.destination.name
+    if args.emulator and tuple(dst.parts[-3:])!=('vendor','aster','home'):
         parser.error('Emulator product must be staged in vendor/aster/home')
-    dst = args.destination.absolute()
     if dst.exists() or dst.is_symlink():
         parser.error('Choose a new destination. Existing files are never overwritten.')
     cache = Path.home()/'.gradle/caches/modules-2/files-2.1/com.google.zxing/core/3.5.3'
