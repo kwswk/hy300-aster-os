@@ -1,0 +1,640 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aster OS</title>
+<style>
+*{box-sizing:border-box}body{background:linear-gradient(#202940,#0a1120 55%);margin:auto;max-width:435px;min-height:100svh;padding:3svh 20px;color:#f6fbff;font:16px system-ui}header,section{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}header{color:#8df4dc;letter-spacing:3px}small{letter-spacing:0;color:#ced8eb}button{font:600 17px system-ui;color:inherit;background:#253550;border:0;border-radius:18px;height:clamp(48px,7svh,72px);flex:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:active{background:white!important;color:#132034;transform:scale(.94)}main{display:grid;grid-template-columns:repeat(3,1fr);width:min(80vw,33svh,340px);aspect-ratio:1;margin:2svh auto;border-radius:100%;background:#1e304b;overflow:hidden}main button{height:100%;background:none;font-size:26px;border-radius:50%}#ok{background:#8df4dc;color:#091b29;font-size:22px}p{color:#c0cfe6;font-size:14px;line-height:1.45}h3{font-size:12px;letter-spacing:2px;color:#8df4dc;margin-top:3vh}
+</style>
+<header><b>✦ ASTER OS</b><small id=status>HY300</small></header>
+<form id=login><h1>Pair your phone</h1><p>Enter the eight digits shown on the projector’s Home screen.</p><input aria-label="Pairing code" required inputmode=numeric autocomplete=one-time-code maxlength=8 pattern="[0-9]{8}" placeholder="00000000"><button>Connect</button></form><div id=remote hidden>
+<div id="favs"><div class="favtitle"><b>FAVORITES</b><button id="change">Edit</button></div>
+<div id="strip"><button data-k="fav0" disabled><i>·</i><span>—</span></button><button data-k="fav1" disabled><i>·</i><span>—</span></button><button data-k="fav2" disabled><i>·</i><span>—</span></button><button data-k="fav3" disabled><i>·</i><span>—</span></button><button data-k="fav4" disabled><i>·</i><span>—</span></button></div>
+<p id="tip" hidden></p></div>
+<div id="lab" hidden>
+<header><b>✦ ALIGNMENT</b><button id="exitlab">Remote</button></header>
+<p id="live" role="status">Checking the Mac helper…</p>
+<div id="sensors"><div>Tilt X<strong id="pitch">—</strong></div><div>Tilt Y<strong id="roll">—</strong></div><div>Sensor<strong id="still">—</strong></div></div>
+<p id="motion">Angles are relative to the sensor mount. Keep the projector still.</p>
+<h3>01 &nbsp; / &nbsp; CHECK THE PICTURE</h3>
+<section><button id="showchart" class="primary">Show chart</button><button id="showgrid">Test grid</button></section>
+<details id="fitbox">
+<summary>SmartFit · Picture size</summary>
+<p>Open Aster Home on the projector. Try a smaller frame and check the corner numbers from your seat.</p>
+<div id="fitwall"><div id="fitframe"><strong id="fitpct">90%</strong><span id="fitdim"></span></div></div>
+<input id="fitlevel" type="range" aria-label="Picture width percent" min="85" max="100" value="90" step="1">
+<section id="fitsizes"><button>85%</button><button>90%</button><button>95%</button><button>100%</button></section>
+<p id="fitinfo"></p>
+<section><button id="fitpreview">Preview</button><button id="fitsave" class="primary">Save for Aster</button></section>
+<p id="fitstatus" role="status">Preview affects the test picture. Back cancels. Saving resizes Aster menus. The calibration chart stays full size.</p>
+<section><button id="fitmovie">Play a local video at this size</button></section>
+<p>Choose a file on the projector. During playback use ↑ ↓ to resize, OK to pause and Back to close.</p>
+<h3>OTHER APPS &amp; HDMI</h3>
+<p>Open factory settings, then select Screen Zoom with the remote. Note the original value first. Check each input separately. Keep Aster at 100% to avoid shrinking twice.</p>
+<section><button id="fitzoom">Open factory settings</button></section>
+</details>
+<details id="trim">
+<summary>Fine-tune by eye</summary>
+<p>Tap <b>Test grid</b>. From your seat, look at the white outer border. Choose the shape you see. Aster will shorten the longer edge from both ends.</p>
+<div class="amount" role="group" aria-label="Adjustment size">
+<button data-step="2" aria-pressed="true">Fine · 2</button>
+<button data-step="6" aria-pressed="false">Small · 6</button>
+</div>
+<div class="edges">
+<button data-edge="top" disabled><svg viewBox="0 0 48 30" aria-hidden="true"><path d="M3 3H45L39 27H9Z"/><path d="M3 3H45"/></svg>Top wider</button>
+<button data-edge="bottom" disabled><svg viewBox="0 0 48 30" aria-hidden="true"><path d="M9 3H39L45 27H3Z"/><path d="M3 27H45"/></svg>Bottom wider</button>
+<button data-edge="left" disabled><svg viewBox="0 0 48 30" aria-hidden="true"><path d="M3 2L45 7V23L3 28Z"/><path d="M3 2V28"/></svg>Left taller</button>
+<button data-edge="right" disabled><svg viewBox="0 0 48 30" aria-hidden="true"><path d="M3 7L45 2V28L3 23Z"/><path d="M45 2V28"/></svg>Right taller</button>
+</div>
+<p id="trimnote" role="status">Each change asks for confirmation. Wait for the grid to return. Use Undo in Saved positions to go back one step.</p>
+</details>
+<h3>02 &nbsp; / &nbsp; SCAN ON THIS PHONE</h3>
+<p>Tap <b>Show chart</b>. Use 1× in landscape with the phone level and parallel to the wall. Include the entire blue frame with a little wall around it. Tap to focus.</p>
+<section><label class="pick">Take photo<input id="take" type="file" accept="image/*" capture="environment"></label><label class="pick">Choose photo<input id="choose" type="file" accept="image/*"></label></section>
+<p>Only measurements leave your phone. Camera angle can hide skew. If the photo looks square but the wall looks uneven, use Fine-tune by eye.</p>
+<p id="scanmsg" role="status"></p>
+<div id="review" hidden>
+<canvas id="preview"></canvas>
+<p>Place each dot on the actual blue corner. The dashed line previews the 16:9 target. Leave the dots on the blue frame.</p>
+<div id="stats"></div><p id="steps"></p>
+<section><button id="apply" class="primary">Apply one pass</button><button id="discard">Discard</button></section>
+<h3>03 &nbsp; / &nbsp; OPTICAL DETAIL</h3>
+<canvas id="heat" width="480" height="270"></canvas><p id="detailtext"></p>
+<section><button id="boost">Enhance text</button><button id="raw">Original text</button></section>
+<p>Mint marks clearer regions. Amber marks softer ones. Use the focus wheel, then scan again. Text enhancement affects Aster only.</p>
+</div>
+<h3>SAVED POSITIONS</h3>
+<p>Save the current eight offsets, tilt and Aster text tuning on this Mac. Similar tilt does not guarantee the same wall or distance.</p>
+<section><input id="pname" maxlength="30" placeholder="Bedroom" aria-label="Profile name"><button id="storeprofile">Save</button></section>
+<div id="profiles"></div>
+<section><button id="resettext">Reset Aster text</button><button id="endhome">Home</button></section>
+<p>Leave factory Auto off. Don’t touch the remote while corners move. Use Undo after a poor result. The Mac must stay awake.</p>
+</div>
+<style>
+#lab{position:fixed;inset:0;z-index:5;background:#0b1323;padding:20px max(20px,calc((100vw - 480px)/2)) 80px;overflow:auto;overscroll-behavior:contain}
+#lab header{position:sticky;top:-20px;background:#0b1323;padding:12px 0;z-index:2}#lab button,.pick{height:48px;font-size:15px;border-radius:14px}
+#lab #exitlab{flex:0 0 90px;height:39px}#lab .primary,.pick:first-child{background:#8df4dc;color:#092134}
+.pick{position:relative;display:grid;place-items:center;background:#253550;font-weight:600;flex:1;overflow:hidden}.pick input{inset:0;position:absolute;opacity:0;height:100%;margin:0}
+#lab button:disabled{opacity:.4}#lab #live{color:#8df4dc;font-weight:600}#lab #pname{font:16px system-ui;letter-spacing:normal;text-align:left;padding:14px;margin:0;width:65%}
+#sensors{display:flex;gap:8px}#sensors div{flex:1;padding:12px;background:#192940;border-radius:14px;color:#adbed4;font-size:13px}#sensors strong{display:block;color:#fff;font-size:19px;margin-top:5px}
+#lab canvas{width:100%;border-radius:10px}#preview{touch-action:none}#lab #profiles div{flex:1;overflow-wrap:anywhere}#profiles button{flex:0 0 76px}#profiles button:last-child.remove{flex-basis:36px}
+#profiles small{display:block;text-align:left}#profiles section{border-bottom:1px solid #24344b;padding:12px 0}
+#stats,#scanmsg{font-size:15px;color:#8df4dc}#lab h3{margin-top:26px}
+#fitwall{background:black;aspect-ratio:16/9;display:grid;place-items:center;border-radius:10px}
+#fitframe{border:2px solid #8df4dc;width:90%;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,#7e9aba33 0 1px,transparent 1px 6.25%),repeating-linear-gradient(#7e9aba33 0 1px,transparent 1px 11.111%),#152740}
+#fitpct{font-size:32px}#fitdim{font-size:13px;color:#8df4dc}
+#lab #fitlevel{padding:0;width:100%;margin:8px 0;accent-color:#8df4dc;height:34px}
+#fitbox summary{cursor:pointer;padding:14px 0;font-weight:650;color:#8df4dc}
+#fitbox p{margin:0;padding:0 0 14px}#fitsizes [aria-pressed=true]{background:#8df4dc;color:#0b1323}
+#fitbox,#trim{background:#141f34;border-radius:16px;padding:0 14px;margin-top:12px}
+#trim summary{cursor:pointer;padding:14px 0;font-weight:650;color:#8df4dc}
+#trim p{margin:0;padding:0 0 14px}#trim #trimnote{padding:12px 0 16px}
+.amount,.edges{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#lab .amount button{height:44px;background:transparent;border:1px solid #435570}
+#lab .amount button[aria-pressed=true]{background:#8df4dc;color:#0b1323;border-color:transparent}
+.edges{margin-top:12px}#lab .edges button{height:82px;font-size:14px}
+.edges svg{display:block;width:46px;margin:0 auto 6px;fill:none;stroke:#ced8eb;stroke-width:2;stroke-linejoin:round}
+.edges path+path{stroke:#8df4dc;stroke-width:4;stroke-linecap:round}
+</style>
+<section><button data-k=back>↩ Back</button><button data-k=home>Home</button><button data-k=menu>Menu</button></section>
+<section><button id=keyboard>Keyboard</button><button id="picture">Picture</button><button id="opt" aria-label="Calibrate · 邊位修正">Calibrate</button></section>
+<div id="pq" hidden>
+<header><b>✦ PICTURE</b><button id="exitPQ">Remote</button></header>
+<p id="pqStatus" role="status"></p>
+<section><button id="reloadPQ">Read settings</button><button id="pqUndo" disabled>Undo</button></section>
+<div id="pqRows"></div>
+<h3>SCREEN SIZE</h3>
+<p id="zoomInfo">Checking factory zoom…</p>
+<section><button id="zoomFactory">Factory settings</button><button id="zoomRead">Read zoom</button></section>
+<p>Open Aster Home before using Factory settings. For a smaller picture, record the current zoom first. Try 95% before 90%. Recheck all corners after changing factory zoom. Keep SmartFit at 100% when using factory zoom.</p>
+<p>Test sharpness on text. If you see bright outlines, reduce it. Digital sharpening cannot bring an out-of-focus corner back into focus.</p>
+</div>
+<div id=typing hidden>
+<section><button id="liveKeys" aria-pressed="false">Live typing off</button></section>
+<p>Focus a field on the projector. Use for searches and email addresses only. Never send passwords or codes over this HTTP remote.</p>
+<form id=typeform><input aria-label="Type on projector" type=text id=message autocomplete=off autocorrect=off autocapitalize=none spellcheck=false maxlength=120 placeholder="Type on projector"><section><button type=submit>Send</button></section></form>
+<section><button data-k=space>Space</button><button data-k=erase>⌫</button><button data-k=enter>Enter</button></section>
+<section><button data-k=test>Test field</button><button id=done>Done</button></section>
+<p id=feedback role=status>English letters, numbers and punctuation. Mac helper required. Press Back to close the test field.</p>
+</div>
+<div id="inputbar"><button id="padMode" aria-pressed="false">Trackpad</button><button id="turbo" aria-pressed="false">Fast keys off</button></div>
+<div id="pad" hidden><b>＋</b><span>Slide to move · Tap to click</span><span>Two fingers to scroll or tap for Back</span></div>
+<p id="inputNote" role="status" hidden></p>
+<main><i></i><button data-k=up>▲</button><i></i><button data-k=left>◀</button><button id=ok data-k=ok>OK</button><button data-k=right>▶</button><i></i><button data-k=down>▼</button></main>
+<section><button data-k=minus>Vol −</button><button data-k=play>▶ Ⅱ</button><button data-k=plus>Vol +</button></section>
+<h3>PROJECTOR · 邊位修正</h3>
+<section><button data-k=grid>Test grid</button><button data-k=project>Alignment</button></section>
+<section><button data-k=airplay>AirPlay</button><button data-k=hdmi>HDMI</button></section>
+<section><button data-k=quick>Controls</button><button data-k=audio>Audio</button></section>
+<p>Keep the Mac helper awake for navigation in other apps.</p><button id=forget>Disconnect</button></div>
+<style>
+form{margin-top:14svh}h1{font-size:34px;letter-spacing:-1px}form button,input{width:100%;border:0;text-align:center}input{font:600 32px system-ui;background:#233550;color:white;padding:20px 0;letter-spacing:5px;border-radius:18px;margin:18px 0}form button{background:#8df4dc;color:#102338}#forget{width:100%;background:none;color:#98adc4;font-size:14px}small{font-size:13px;text-align:right}header{min-height:32px}
+#typeform{margin:0}#message{font:18px system-ui;letter-spacing:0;text-align:left;padding:16px;margin:0 0 12px}#typeform button{height:50px}#favs button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#favs,#typing{padding:12px 0 4px;border-bottom:1px solid #42516a}#keyboard.active,#apps.active{color:#8df4dc;background:#284452}#feedback{color:#8df4dc}main{width:min(78vw,31svh,320px)}section{margin-bottom:10px}
+#favs{padding:0 0 14px;margin-bottom:14px}#strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#strip button{display:grid;justify-items:center;background:none;padding:0;height:auto;gap:6px;border-radius:10px}
+#strip img,#strip i{display:grid;place-items:center;font:400 28px system-ui;width:100%;max-width:60px;aspect-ratio:1;border-radius:15px;background:#233652;color:#8df4dc;object-fit:contain;padding:6px}
+#strip span{font:500 clamp(10px,2.8vw,12px) system-ui;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#strip.editing img,#strip.editing i{box-shadow:inset 0 0 0 2px #8df4dc}
+.favtitle{display:flex;align-items:center;justify-content:space-between;color:#8df4dc;font-size:12px;letter-spacing:2px}
+#change{color:#8df4dc;background:none;flex:none;height:40px;font-size:14px;padding:0 6px}
+#tip{margin:10px 0 0}body>header{margin-bottom:4px}#opt{color:#8df4dc}
+#pq{position:fixed;inset:0;z-index:6;background:#0b1323;padding:16px max(20px,calc((100vw - 460px)/2)) 70px;overflow:auto}
+#pq header{position:sticky;top:-16px;background:#0b1323;padding:12px 0;z-index:1}
+#pq button{font-size:15px;height:44px;border-radius:13px}#exitPQ{flex:0 0 92px}
+#pqRows label{display:block;padding:14px 16px 6px;background:#17273f;border-radius:16px;margin:10px 0;font-weight:600}
+#pqRows output{float:right;color:#8df4dc;font-variant-numeric:tabular-nums}
+#pq input{height:36px;padding:0;margin:4px 0 0;width:100%;accent-color:#8df4dc}
+#pqStatus,#zoomInfo,#inputNote{color:#8df4dc}#pq button:disabled{opacity:.45}
+#inputbar{display:flex;gap:10px;margin-top:10px}#inputbar button,#liveKeys{font-size:14px;height:40px;background:#17273f;border-radius:12px;color:#afc5de}
+#inputbar button[aria-pressed=true],#liveKeys[aria-pressed=true]{background:#8df4dc;color:#091b29}
+#pad{border:1px solid #435773;border-radius:24px;background:radial-gradient(#425876 1px,transparent 1px) 0 0/16px 16px,#142239;height:31svh;min-height:164px;margin:2svh auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#bbd2e8;font-size:14px;text-align:center}
+#pad:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:7px}#pad b{color:#8df4dc;font-size:32px}
+#remote main[hidden]{display:none}#remote>section button{font-size:clamp(14px,4vw,17px)}
+</style>
+<script>
+const form=document.querySelector('form'),panel=document.querySelector('#remote'),field=document.querySelector('input'),state=document.querySelector('small');
+const el=id=>document.getElementById(id);let editing=false;let token='',queue=Promise.resolve(),current='',busy=false;
+try{token=localStorage.getItem('asterPro')||'';localStorage.removeItem('aster')}catch{}
+function btoaSafe(v){try{return btoa(v)}catch{return null}}
+function save(value){token=value;try{localStorage.setItem('asterPro',value)}catch{}}
+function show(on){form.hidden=on;panel.hidden=!on}
+async function post(key,credential){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),key.startsWith("picture:")?14000:7500);
+ try{return await fetch('/key',{method:'POST',headers:{'X-Remote':credential},body:key,signal:ctl.signal,cache:'no-store'})}
+ finally{clearTimeout(timer)}
+}
+async function send(key){
+ if(!token)return;
+ try{
+  const fastKey=fastMode&&/^(up|down|left|right|ok|back|menu|home|play|plus|minus|enter|space|erase)$/.test(key);
+  const r=await post(fastKey?'fast:'+key:key,token);
+  if(r.status===403){save('');show(false);state.textContent='Pair again';return}
+  if(!r.ok){state.textContent=r.status===409?'Check Mac helper':'Try again';if(key.startsWith('text:'))el('feedback').textContent='Could not confirm delivery. Check the field and Mac helper.';return}
+  if(key.startsWith('text:')){if(btoaSafe(el('message').value)===key.slice(5))el('message').value='';el('feedback').textContent='Sent. Check the selected field on the projector.'}
+  if(key==='status'){current=await r.text();show(true);syncPins()}
+  if(key==='ok')setTimeout(syncPins,400);
+  state.textContent=current||'Connected';
+ }catch{state.textContent='Reconnecting…'}
+}
+function enqueue(key){queue=queue.then(()=>send(key)).catch(()=>{state.textContent='Retry'})}
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;
+ try{
+  state.textContent='Pairing…';
+  let r=await post('pair',field.value.trim());
+  if(!r.ok){state.textContent='Check code · retry in 2s';return}
+  save(await r.text());field.value='';await send('status')
+ }catch{state.textContent='Check Wi-Fi'}
+ finally{busy=false}
+};
+let pinVersion='',pulling=false;
+const tiles=Array.from(document.querySelectorAll('#strip button'));
+async function syncPins(){
+ if(pulling||document.hidden||!el('pq').hidden||!token||!el('lab').hidden)return;
+ pulling=true;
+ const auth=token;
+ try{
+  const r=await post('favorites:'+pinVersion,auth);
+  if(r.status===204||auth!==token)return;
+  if(!r.ok)throw Error();
+  const [version,rows]=await r.json();
+  if(auth!==token||!Array.isArray(rows)||rows.length!==5)return;
+  rows.forEach(([label,icon],n)=>{
+   const b=tiles[n],img=document.createElement(icon?'img':'i'),name=document.createElement('span');
+   if(icon){img.src='data:image/png;base64,'+icon;img.alt=''}else img.textContent='+';
+   name.textContent=label;b.title=label;b.replaceChildren(img,name);b.disabled=false;
+  });
+  pinVersion=version;
+  if(!editing)el('tip').hidden=true;
+ }catch{
+  if(!pinVersion){el('tip').textContent='Waiting for favorites from Aster OS…';el('tip').hidden=false}
+ }finally{pulling=false}
+}
+setInterval(syncPins,3500);
+function editPins(on){
+ editing=on;el('strip').classList.toggle('editing',on);
+ el('change').textContent=on?'Cancel':'Edit';el('tip').hidden=!on;
+ el('tip').textContent='Tap a slot, then use the D-pad to choose an app or remove the pin on the projector.';
+}
+function toggle(name){
+ liveOff();
+ const type=name==='typing'&&el('typing').hidden;
+ el('typing').hidden=!type;el('keyboard').classList.toggle('active',type);
+ editPins(false);if(type)el('message').focus()
+}
+el('keyboard').onclick=()=>toggle('typing');el('done').onclick=()=>toggle('');
+el('change').onclick=()=>editPins(!editing);
+el('typeform').onsubmit=e=>{
+ e.preventDefault();const value=el('message').value;
+ if(!/^[ -~]{1,120}$/.test(value)||(value.split('%').length>8)){el('feedback').textContent='Use English letters, numbers or punctuation (up to 120 characters).';return}
+ el('feedback').textContent='Sending…';enqueue('text:'+btoa(value))
+};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+ const key=b.dataset.k;
+ if(liveMode&&(key==='space'||key==='erase')){
+  const field=el('message');
+  if(key==='erase'&&!livePrev){enqueue('erase');return}
+  if(key==='space'&&livePrev.length>=field.maxLength)return;
+  field.value=key==='space'?livePrev+' ':livePrev.slice(0,-1);
+  field.dispatchEvent(new Event('input'));return;
+ }
+ if(key.startsWith('fav')){enqueue(editing?'edit'+key.slice(-1):key);toggle('');return}
+ enqueue(key)
+});
+document.querySelector('#forget').onclick=async()=>{const old=token;el('message').value='';toggle('');save('');show(false);state.textContent='Disconnected';try{await post('leave',old)}catch{}};
+let fastMode=false,liveMode=false,liveRun=0,livePrev='',padActive=false;
+function sayInput(s){el('inputNote').hidden=!s;el('inputNote').textContent=s}
+function switchButton(id,on,text){el(id).textContent=text;el(id).setAttribute('aria-pressed',String(on))}
+el('turbo').onclick=()=>{
+ fastMode=!fastMode;switchButton('turbo',fastMode,fastMode?'Fast keys on':'Fast keys off');
+ if(!fastMode)enqueue('fast:off');
+ sayInput(fastMode?'Uses the Mac helper in other apps. Turn off if a key behaves differently.':'');
+};
+function liveOff(){
+ if(liveMode)el('message').value='';
+ liveRun++;liveMode=false;livePrev='';switchButton('liveKeys',false,'Live typing off');
+ document.querySelector('#typeform button').textContent='Send';
+}
+el('liveKeys').onclick=()=>{
+ if(liveMode){liveOff();el('message').value='';el('feedback').textContent='Send mode enabled.';return}
+ if(!confirm('Send each character over local HTTP? Use only for searches. Never type passwords or codes.'))return;
+ liveMode=true;livePrev='';el('message').value='';switchButton('liveKeys',true,'Live typing on');
+ document.querySelector('#typeform button').textContent='Enter';el('feedback').textContent='Typing live · English US layout · append or backspace only';el('message').focus();
+};
+el('message').addEventListener('input',e=>{
+ if(!liveMode||e.isComposing)return;
+ const v=e.target.value,run=liveRun;
+ if(!/^[ -~]*$/.test(v)||(!v.startsWith(livePrev)&&!livePrev.startsWith(v))||Math.abs(v.length-livePrev.length)>16){
+    e.target.value=livePrev;el('feedback').textContent='Append or backspace at the end. For longer text turn off live typing.';return;
+ }
+ const more=v.slice(livePrev.length),count=livePrev.length-v.length;livePrev=v;
+ const commands=more?['live:'+btoa(more)]:Array(Math.max(0,count)).fill('fast:erase');
+ queue=queue.then(async()=>{
+    for(const cmd of commands){
+      if(!liveMode||run!==liveRun)return;
+      if(!(await post(cmd,token)).ok)throw Error();
+    }
+ }).catch(()=>{liveOff();el('message').value='';el('feedback').textContent='Live input unavailable. Check the field before using Send.'});
+});
+el('typeform').addEventListener('submit',e=>{if(liveMode){e.preventDefault();e.stopImmediatePropagation();enqueue('enter')}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveMode){liveOff();el('message').value=''}});
+const pad=el('pad');
+el('padMode').onclick=()=>{
+ padActive=!padActive;pad.hidden=!padActive;document.querySelector('main').hidden=padActive;
+ switchButton('padMode',padActive,padActive?'Use D-pad':'Trackpad');sayInput('');
+};
+let dx=0,dy=0,dz=0,draining=false,click=false,travel=0,fingers=0,started=0,lastTouch;
+function midpoint(t){return Array.from(t).reduce((p,v)=>[p[0]+v.clientX/t.length,p[1]+v.clientY/t.length],[0,0])}
+async function drain(){
+ if(draining)return;draining=true;
+ try{
+  while(padActive&&token&&(dx||dy||dz||click)){
+   let command;
+   if(dx||dy||dz){
+    let x=Math.max(-127,Math.min(127,dx)),y=Math.max(-127,Math.min(127,dy)),z=Math.max(-9,Math.min(9,dz));
+    dx-=x;dy-=y;dz-=z;command='pad:'+x+','+y+','+z;
+   }else{click=false;command='pad:click'}
+   if(!(await post(command,token)).ok)throw Error();
+   sayInput('');
+  }
+ }catch{sayInput('Mouse unavailable. Check the Mac helper or switch to the D-pad.')}
+ finally{dx=dy=dz=0;click=draining=false}
+}
+pad.addEventListener('touchstart',e=>{
+ e.preventDefault();if(!fingers){started=performance.now();travel=0}
+ fingers=Math.max(fingers,e.touches.length);lastTouch=midpoint(e.touches)
+},{passive:false});
+pad.addEventListener('touchmove',e=>{
+ e.preventDefault();if(!lastTouch||e.touches.length!==fingers)return;
+ const p=midpoint(e.touches),x=p[0]-lastTouch[0],y=p[1]-lastTouch[1];
+ if(fingers===2&&Math.abs(y)<9){if(Math.hypot(x,y)>6)travel=10;return}
+ travel+=Math.hypot(x,y);lastTouch=p;
+ if(fingers===1){dx+=Math.round(x*1.6);dy+=Math.round(y*1.6)}
+ else if(fingers===2)dz+=Math.round(-y/12);
+ drain();
+},{passive:false});
+pad.addEventListener('touchend',e=>{
+ e.preventDefault();if(e.touches.length)return;
+ if(travel<6&&performance.now()-started<350){if(fingers===1){click=true;drain()}else if(fingers===2)enqueue('back')}
+ fingers=0;lastTouch=null;
+},{passive:false});
+pad.addEventListener('touchcancel',()=>{fingers=0;lastTouch=null;dx=dy=dz=0;click=false});
+const pqLabels=['Brightness','Contrast','Saturation','Tint','Sharpness','Lamp'];
+let pqValues=null,pqHistory=[],pqBusy=false;
+function setPQNote(s){el('pqStatus').textContent=s}
+async function measureZoom(){
+ el('zoomInfo').textContent='Checking factory zoom…';
+ try{
+  const r=await post('picture:zoom',token);const z=(await r.json()).zoom;
+  el('zoomInfo').textContent=Number.isInteger(z)?'Reported overscan · '+z+'%':'Zoom value unavailable. Check Screen Zoom on the projector.';
+ }catch{el('zoomInfo').textContent='Connect the Mac helper to read zoom.'}
+}
+function drawPQ(){
+ el('pqRows').replaceChildren();
+ el('pqUndo').disabled=pqBusy||!pqValues||!pqHistory.length;
+ el('reloadPQ').disabled=el('zoomFactory').disabled=pqBusy;
+ if(!pqValues)return;
+ for(const i of [4,1,0,2,3,5]){
+  const label=document.createElement('label'),o=document.createElement('output'),input=document.createElement('input');
+  input.type='range';input.min=i===5?20:0;input.max=100;input.value=pqValues[i];
+  input.disabled=pqBusy||pqValues[i]<+input.min;input.setAttribute('aria-label',pqLabels[i]);
+  o.textContent=pqValues[i];input.oninput=()=>o.textContent=input.value;
+  input.onchange=()=>pictureTask(i,+input.value);
+  label.append(pqLabels[i],o,input);el('pqRows').append(label);
+ }
+}
+async function pictureTask(i=-1,to=0,undo=false){
+ if(pqBusy||(i>=0&&!pqValues))return;
+ const from=i<0?null:pqValues[i];if(from===to)return;
+ pqBusy=true;drawPQ();setPQNote(i<0?'Checking picture controls…':'Applying and checking '+pqLabels[i]+'…');
+ try{
+  const r=await post(i<0?'picture:read':'picture:set:'+(i+1)+':'+from+':'+to,token);
+  const data=await r.json(),v=data.values;
+  if(!r.ok||!Array.isArray(v)||v.length!==6||!v.every(x=>Number.isInteger(x)&&x>=0&&x<=100)||i>=0&&v[i]!==to)throw Error();
+  if(undo)pqHistory.pop();else if(i>=0)pqHistory.push({i,from,to});
+  pqValues=v;
+  setPQNote(i<0?'Release a slider to apply. Check the picture from your seat.':pqLabels[i]+' verified at '+to+'.');
+ }catch{
+  pqValues=null;
+  setPQNote(i<0?'Could not read settings. Check the Mac helper and retry.':'Change unconfirmed. Read settings before retrying. Previous '+pqLabels[i]+': '+from+'.')
+ }
+ finally{pqBusy=false;drawPQ()}
+}
+el('picture').onclick=()=>{toggle('');el('pq').hidden=false;el('pq').scrollTop=0;if(!pqBusy){pqValues=null;pictureTask().then(measureZoom)}};
+el('exitPQ').onclick=()=>{el('pq').hidden=true};
+el('reloadPQ').onclick=()=>pictureTask();
+el('pqUndo').onclick=()=>{
+ const a=pqHistory.at(-1);
+ if(!a||!pqValues||pqValues[a.i]!==a.to){setPQNote('Settings changed. Check the current value before adjusting.');return}
+ pictureTask(a.i,a.from,true)
+};
+el('zoomRead').onclick=measureZoom;
+el('zoomFactory').onclick=()=>{el('pq').hidden=true;enqueue('fit:zoom')};
+
+function ping(){if(token&&!document.hidden)enqueue('status')}
+document.addEventListener('visibilitychange',ping);window.addEventListener('pageshow',ping);setInterval(ping,10000);
+if(token){show(true);ping()}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function detect(pic){
+ const {width:w,height:h,data:d}=pic,m=new Uint8Array(w*h),q=new Int32Array(w*h);
+ for(let i=0;i<m.length;i++){const r=d[4*i],g=d[4*i+1],b=d[4*i+2];m[i]=b>100&&b-r>40&&g-r>14&&g>b*.37&&b>g*.86?1:0}
+ let best=0,corners;
+ for(let i=0;i<m.length;i++){
+  if(!m[i])continue;
+  let n=1;q[0]=i;m[i]=0;
+  let pts=[],ext=[-Infinity,-Infinity,-Infinity,-Infinity];
+  for(let head=0;head<n;head++){
+   const p=q[head],x=p%w,y=(p/w)|0;
+   const vals=[-x-y,x-y,x+y,y-x];
+   for(let j=0;j<4;j++)if(vals[j]>ext[j]){ext[j]=vals[j];pts[j]=[x,y]}
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    let z=p+dy*w+dx;
+    if(m[z]&&x+dx>=0&&x+dx<w){m[z]=0;q[n++]=z}
+   }
+  }
+  if(n>best&&n>w*h*.002){best=n;corners=pts}
+ }
+ return corners;
+}
+function project(p){
+ const [[a,b],[c,d],[e,f],[g,h]]=p;
+ let x=c-e,y=g-e,u=d-f,v=h-f,dx=a-c+e-g,dy=b-d+f-h;
+ let j=(dx*v-dy*y)/(x*v-u*y),k=(dy*x-dx*u)/(x*v-u*y);
+ return (X,Y)=>{X/=1280;Y/=720;let z=1+j*X+k*Y;return [(a+X*(c-a+c*j)+Y*(g-a+g*k))/z,(b+X*(d-b+d*j)+Y*(h-b+h*k))/z]};
+}
+const median=v=>v.length?v.slice().sort((a,b)=>a-b)[Math.floor(v.length/2)]:0;
+function optics(pic,p){
+ const warp=project(p),{width:w,data:d}=pic;
+ function gray(x,y){let [a,b]=warp(x,y),k=4*(Math.round(a)+Math.round(b)*w);return (.3*d[k]+.6*d[k+1]+.1*d[k+2])}
+ let all=[],central=[],edge=[],valid=0;
+ for(let j=0;j<9;j++)for(let i=0;i<16;i++){
+  let scores=[];
+  for(let y=27;y<=54;y+=3){
+   const line=[];for(let x=26;x<=46;x++)line.push(gray(i*80+x,j*80+y));
+   const contrast=median(line.slice(0,6))-median(line.slice(-3));
+   if(contrast<27)continue;
+   let max=0;
+   for(let a=5;a<line.length-2;a++)max=Math.max(max,line[a-1]-line[a+1]);
+   scores.push(Math.min(1,Math.max(0,max/contrast)));
+  }
+  let score=scores.length>=5?median(scores):0;
+  all.push(score);
+  if(score>0){valid++;if(i>=5&&i<=10&&j>=3&&j<=5)central.push(score);if(i===0||i===15||j===0||j===8)edge.push(score)}
+ }
+ const ref=median(central);
+ return {all,ref,ratio:ref?median(edge)/ref:0,valid,good:valid>=106&&central.length>=12&&edge.length>=27&&ref>.14};
+}
+function plan(p,w,h,old){
+ const sides=p.map((x,i)=>dist(x,p[(i+1)%4]));
+ const W=(sides[0]+sides[2])/2,H=(sides[1]+sides[3])/2;
+ if(p.some(([x,y])=>x<3||x>w-4||y<3||y>h-4)||H<h*.18||W<w*.25||W/H<1.24||W/H>2.28||Math.max(Math.abs(sides[0]/sides[2]-1),Math.abs(sides[1]/sides[3]-1))>.30)throw Error('Centre the entire frame with a margin and retake the photo.');
+ const angle=Math.atan2(p[1][1]-p[0][1]+p[2][1]-p[3][1],p[1][0]-p[0][0]+p[2][0]-p[3][0]);
+ if(Math.abs(angle)>.18)throw Error('Level the phone and retake the photo.');
+ const center=[0,1].map(i=>p.reduce((a,v)=>a+v[i],0)/4);
+ const rotate=([x,y],a)=>[center[0]+(x-center[0])*Math.cos(a)-(y-center[1])*Math.sin(a),center[1]+(y-center[1])*Math.cos(a)+(x-center[0])*Math.sin(a)];
+ let flat=p.map(x=>rotate(x,-angle));
+ let tw=Math.min(Math.max(sides[0],sides[2]),H*16/9),th=tw*9/16;
+ let scale=[.00115*W,.00138*H,-.00115*W,.00138*H,-.001*W,-.00112*H,.001*W,-.00112*H];
+ // Respect the outer travel limit of each mechanical corner in projector coordinates.
+ const limits=flat.flat().map((v,i)=>v-scale[i]*old[i]);
+ const L=Math.max(limits[0],limits[6]),R=Math.min(limits[2],limits[4]),T=Math.max(limits[1],limits[3]),B=Math.min(limits[5],limits[7]);
+ tw=Math.min(tw,R-L,(B-T)*16/9);th=tw*9/16;
+ if(tw<W*.78)throw Error('Too far off axis. Move the projector closer to the centre.');
+ const midX=Math.max(L+tw/2,Math.min(R-tw/2,center[0])),midY=Math.max(T+th/2,Math.min(B-th/2,center[1]));
+ let goal=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[midX+x*tw/2,midY+y*th/2]);
+ let diff=goal.flat().map((v,i)=>v-flat.flat()[i]);
+ let error=Math.max(...diff.map(Math.abs))/H;
+ let values=old.map((v,i)=>Math.max(0,Math.min(165,v+(error<.009?0:Math.max(-28,Math.min(28,Math.round(.82*diff[i]/scale[i])))))));
+ return {goal:goal.map(x=>rotate(x,angle)),values,error,ratio:W/H};
+}
+// TL, TR, BR, BL. Each positive offset moves that corner towards the centre.
+function trimPlan(values,edge,step){
+ const pair={top:[0,2],bottom:[4,6],left:[1,7],right:[3,5]}[edge];
+ if(!Array.isArray(pair)||![2,6].includes(step)||!Array.isArray(values)||values.length!==8||
+    !Array.from(values).every(x=>Number.isInteger(x)&&x>=0&&x<=165))throw Error('Check the current calibration before adjusting.');
+ const n=Math.min(step,165-values[pair[0]],165-values[pair[1]]);
+ if(!n)throw Error('One corner is at its limit. Move the projector closer to the centre of the picture.');
+ return values.map((x,i)=>pair.includes(i)?x+n:x);
+}
+(()=>{
+const lab=el('lab'),cv=el('preview'),cx=cv.getContext('2d'),live=el('live'),note=el('scanmsg');
+let snap=null,src=null,points=null,result=null,chosen=-1,levels='',latest=null,polling=false,locked=false,profileKey='',wasBusy=false,scanTime=null;
+let trimStep=2,pendingTrim=null,submitting=false,revision=0;
+const trimButtons=document.querySelectorAll('[data-edge]'),stepButtons=document.querySelectorAll('[data-step]');
+function tell(s){live.textContent=s;lab.scrollTo(0,0)}
+async function api(k){
+ const r=await post('cal:'+k,token);if(!r.ok)throw Error('Start the Mac helper and reconnect the phone.');
+ let info=await r.json();if(info.error)throw Error(info.error);return info
+}
+function protect(busy){
+ locked=busy;
+ document.querySelectorAll('#fitbox button,#fitlevel').forEach(b=>b.disabled=busy);
+ for(let id of ['showchart','showgrid','storeprofile','endhome','exitlab','take','choose'])el(id).disabled=busy;
+ lab.querySelectorAll('#profiles button').forEach(b=>b.disabled=busy);
+ trimButtons.forEach(b=>b.disabled=busy||!latest||latest.moving);
+ stepButtons.forEach(b=>b.disabled=busy);
+ el('apply').disabled=busy||!latest||!result||!snap||latest.moving||!result.values.some((x,i)=>x!==snap.values[i]);
+}
+const fit=el('fitlevel'),sizes=document.querySelectorAll('#fitsizes button');
+let fitSerial=Promise.resolve(),generation=0;
+function fitDisplay(){
+ const n=Number(fit.value);
+ el('fitframe').style.width=n+'%';el('fitpct').textContent=n+'%';
+ el('fitdim').textContent=Math.round(1280*n/100)+' × '+Math.round(720*n/100);
+ el('fitinfo').textContent=((100-n)/2)+'% margin per side · '+Number((n*n/100).toFixed(1))+'% picture area';
+ sizes.forEach(b=>b.setAttribute('aria-pressed',String(parseInt(b.textContent)===n)));
+}
+function fitRequest(action){
+ if(locked)return;
+ const n=Number(fit.value),seq=++generation;
+ fitDisplay();
+ fitSerial=fitSerial.then(async()=>{
+  if(seq!==generation||locked||lab.hidden)return;
+  const k=action==='zoom'?'fit:zoom':'fit:'+action+':'+n;
+  const r=await post(k,token);
+  if(!r.ok)throw Error();
+  if(action==='zoom'||action==='movie'){lab.hidden=true;clear();return}
+  el('fitstatus').textContent=action==='save'?'Saved '+n+'% for Aster. Video size is separate.':'Previewing '+n+'%. Press Back on the projector to cancel.';
+ }).catch(()=>el('fitstatus').textContent='Open Aster OS 6.0 Home on the projector and try again.');
+}
+fit.oninput=fitDisplay;fit.onchange=()=>fitRequest('preview');
+sizes.forEach(b=>b.onclick=()=>{fit.value=parseInt(b.textContent);fitRequest('preview')});
+el('fitpreview').onclick=()=>fitRequest('preview');
+el('fitsave').onclick=()=>fitRequest('save');
+el('fitmovie').onclick=()=>fitRequest('movie');
+el('fitzoom').onclick=()=>fitRequest('zoom');
+el('fitbox').ontoggle=fitDisplay;
+function clear(){
+ src=null;points=null;result=null;snap=null;levels='';el('review').hidden=true;
+ cv.width=1;cv.height=1;note.textContent='';
+}
+function list(db,t){
+ const key=JSON.stringify(db)+t.map(x=>Math.round(x*2)).join('/');
+ if(key===profileKey)return;profileKey=key;el('profiles').replaceChildren();
+ for(const [id,z] of Object.entries(db)){
+  let row=document.createElement('section'),name=document.createElement('div'),meta=document.createElement('small'),restore=document.createElement('button');
+  name.textContent=z.name;meta.textContent=z.tilt?'Tilt difference '+dist(t,z.tilt).toFixed(1)+'°':'Protected original';
+  if(z.detail)meta.textContent+=' · Text tuned';name.append(meta);restore.textContent=id==='undo'?'Undo':'Restore';
+  restore.onclick=()=>{if(confirm('Restore '+z.name+' on the projector?'))operation('restore:'+id)};
+  row.append(name,restore);
+  if(id.length===12){let del=document.createElement('button');del.textContent='×';del.className='remove';del.onclick=()=>{if(confirm('Delete '+z.name+'?'))operation('del:'+id)};row.append(del)}
+  el('profiles').append(row)
+ }
+}
+async function watch(){
+ if(lab.hidden||document.hidden||polling||submitting)return;
+ polling=true;const started=revision;
+ try{
+  let s=await api('read');
+  if(started!==revision||lab.hidden)return;
+  if(s.busy){wasBusy=true;live.textContent=s.message;protect(true);return}
+  latest=s;
+  if(wasBusy)scanTime=s;
+  if(wasBusy||live.dataset.lost||live.textContent.startsWith('Checking')){live.textContent=s.message;delete live.dataset.lost}
+  wasBusy=false;
+  if(pendingTrim){
+   const target=pendingTrim;pendingTrim=null;scanTime=null;
+   if(s.values.join()===target.join()&&!s.message.startsWith('Stopped')){
+    const shown=await post('grid',token).then(r=>r.ok,()=>false);
+    live.textContent=shown?'Edge adjusted. Check the white border from your seat.':'Edge adjusted. Tap Test grid to check the border.';
+   }else if(!s.message.startsWith('Stopped'))live.textContent='Settings changed. Check the test grid before trying again.';
+   el('trimnote').textContent=live.textContent+' Undo is under Saved positions.';
+  }
+  el('pitch').textContent=s.tilt[0]+'°';el('roll').textContent=s.tilt[1]+'°';el('still').textContent=s.moving?'Moving':'Stable';
+  const near=Object.entries(s.profiles).filter(([id,v])=>id.length===12&&v.tilt).map(([,v])=>v).sort((a,b)=>dist(a.tilt,s.tilt)-dist(b.tilt,s.tilt))[0];
+  el('motion').textContent=s.moving?'Movement detected. Wait for the projector to settle.':near&&dist(near.tilt,s.tilt)<1?'Similar tilt to “'+near.name+'”. Check wall and distance.':'Tilt is measured at the projector. Check the grid from your seat.';
+  list(s.profiles,s.tilt);
+  if(snap&&(dist(snap.tilt,s.tilt)>.8||s.values.join()!=snap.values.join())){result=null;snap=null;note.textContent='Position or offsets changed. Retake the photo.'}
+  protect(false);
+ }catch(e){if(started===revision){live.dataset.lost='1';live.textContent=e.message;latest=null;protect(locked);el('exitlab').disabled=false}}
+ finally{polling=false}
+}
+async function operation(key,trimTarget=null){
+ if(locked)return;
+ submitting=true;revision++;
+ try{
+  protect(true);let a=await api(key);tell(a.message);
+  if(a.busy){pendingTrim=trimTarget;clear();scanTime=null;wasBusy=true;protect(true)}else{protect(false);if(key.startsWith('save:'))el('pname').value=''}
+ }catch(e){tell(e.message);protect(false)}finally{submitting=false}
+ await watch()
+}
+stepButtons.forEach(b=>b.onclick=()=>{
+ trimStep=Number(b.dataset.step);
+ stepButtons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+});
+trimButtons.forEach(b=>b.onclick=()=>{
+ if(!latest||latest.moving||locked)return;
+ try{
+  const s=latest,edge=b.dataset.edge,target=trimPlan(s.values,edge,trimStep);
+  const delta=Math.max(...target.map((v,i)=>v-s.values[i]));
+  if(!confirm('Shorten the '+edge+' edge by moving each end inward '+delta+' step'+(delta===1?'':'s')+'? Leave the projector still until the grid returns.'))return;
+  operation('apply:'+s.values.join()+':'+target.join()+':'+s.tilt.join(),target);
+ }catch(e){el('trimnote').textContent=e.message}
+});
+el('opt').onclick=()=>{liveOff();scanTime=null;lab.hidden=false;lab.scrollTop=0;watch()};
+el('exitlab').onclick=()=>{lab.hidden=true;clear();ping()};
+el('endhome').onclick=()=>{lab.hidden=true;clear();enqueue('home')};
+el('showchart').onclick=async()=>{try{
+ let a=await api('read');if(a.busy||a.moving)throw Error('Wait until stable.');
+ let r=await post('chart',token);if(!r.ok)throw Error('Start the Mac helper and open Aster.');
+ clear();scanTime=a;tell('Chart requested. Wait until it appears, then take a photo.');
+}catch(e){tell(e.message)}};
+el('showgrid').onclick=()=>{scanTime=null;clear();el('trim').open=true;enqueue('grid')};
+el('storeprofile').onclick=()=>{let name=el('pname').value.trim();if(!name)return tell('Enter a profile name first.');operation('save:'+Array.from(new TextEncoder().encode(name),x=>x.toString(16).padStart(2,'0')).join(''))};
+el('discard').onclick=clear;
+el('apply').onclick=()=>{if(snap&&result&&!locked&&confirm('Apply this pass? Keep the projector still. Do not press any remote keys until verification finishes.'))operation('apply:'+snap.values.join()+':'+result.values.join()+':'+snap.tilt.join())};
+async function setDetail(str){try{let r=await post('detail:'+str,token);if(!r.ok)throw Error('Not applied');enqueue('home');tell(str?'Enhanced Aster text on Home. Tap Original text to compare.':'Original Aster text on Home.')}catch(e){tell(e.message)}}
+el('boost').onclick=()=>{if(levels)setDetail(levels)};
+el('raw').onclick=el('resettext').onclick=()=>setDetail('');
+setInterval(watch,2500);
+document.addEventListener('visibilitychange',watch);
+function plot(){
+ cx.putImageData(src,0,0);
+ const line=(p,col,dash)=>{cx.beginPath();p.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.strokeStyle=col;cx.lineWidth=cv.width/240;cx.setLineDash(dash);cx.stroke()};
+ line(points,'#56ffda',[]);
+ if(result)line(result.goal,'#ffcb75',[cv.width/55,cv.width/90]);
+ for(let [x,y] of points){cx.beginPath();cx.arc(x,y,cv.width*.019,0,Math.PI*2);cx.fillStyle='#ffce85';cx.fill();cx.setLineDash([]);cx.lineWidth=3;cx.strokeStyle='#021526';cx.stroke()}
+}
+function analyze(){
+ result=null;levels='';el('boost').disabled=true;el('stats').textContent='';el('steps').textContent='';el('detailtext').textContent='';el('heat').hidden=true;
+ try{
+  if(!snap)throw Error('Take a new photo.');
+  const candidate=plan(points,cv.width,cv.height,snap.values),o=optics(src,points);
+  if(!o.good)throw Error('Chart not clear enough. Adjust the dots or fill more of the photo with the test chart.');
+  note.textContent='Chart detected. Check all four dots before applying.';
+  result=candidate;
+  el('stats').textContent='Aspect '+result.ratio.toFixed(3)+' · Corner error '+(result.error*100).toFixed(1)+'% of height';
+  el('steps').textContent=result.error<.009?'Aligned in this photo. Check the test grid from your seat.':result.values.every((v,i)=>v===snap.values[i])?'At adjustment limit. Re-centre the projector.':'Proposed offsets clockwise from top left: '+[0,2,4,6].map(i=>result.values.slice(i,i+2).join(', ')).join('  /  ');
+  const ctx=el('heat').getContext('2d');el('heat').hidden=false;
+  o.all.forEach((score,i)=>{
+   const k=score?Math.min(1,score/o.ref):0;
+   ctx.fillStyle=score?'rgb('+Math.round(252-143*k)+','+Math.round(135+95*k)+','+Math.round(74+131*k)+')':'#374157';
+   ctx.fillRect(i%16*30,Math.floor(i/16)*30,28,28);
+   levels+=score?Math.min(8,Math.round((1-k)*12)):'0'
+  });
+  const edgeTip=o.ratio>0&&o.ratio<.8?' Edges look softer. Compare 90% and 95% in SmartFit before saving.':'';
+  el('detailtext').textContent=o.valid+' / 144 regions measured. Edge contrast is '+Math.round(o.ratio*100)+'% of centre in this photo. Camera focus and exposure affect this estimate.'+edgeTip;
+  el('boost').disabled=false;
+ }catch(e){note.textContent=e.message}
+ plot();protect(locked)
+}
+for(let id of ['choose','take'])el(id).onchange=async e=>{
+ let file=e.target.files[0];if(!file)return;e.target.value='';
+ clear();note.textContent='Checking the frame…';let u=URL.createObjectURL(file);
+ try{
+  let img=new Image();img.src=u;await img.decode();
+  const scale=Math.min(1,1920/Math.max(img.naturalWidth,img.naturalHeight));
+  cv.width=Math.round(img.naturalWidth*scale);cv.height=Math.round(img.naturalHeight*scale);
+  cx.drawImage(img,0,0,cv.width,cv.height);
+  src=cx.getImageData(0,0,cv.width,cv.height);
+  let a=await api('read');if(a.busy||a.moving)throw Error('Wait until stable, then take a new photo.');
+  if(!scanTime)throw Error('Tap Show chart first and take a current photo.');
+  if(scanTime&&(dist(scanTime.tilt,a.tilt)>.8||scanTime.values.join()!=a.values.join())){scanTime=null;throw Error('Settings or tilt changed. Show the chart again.')}
+  snap=a;
+  points=detect(src)||[[.1,.18],[.9,.18],[.9,.82],[.1,.82]].map(([x,y])=>[x*cv.width,y*cv.height]);
+  el('review').hidden=false;analyze();note.scrollIntoView({block:'center'})
+ }catch(ex){note.textContent=ex.message||'Try another photo.'}
+ finally{URL.revokeObjectURL(u)}
+};
+function xy(e){let r=cv.getBoundingClientRect();return [Math.max(0,Math.min(cv.width-1,(e.clientX-r.left)*cv.width/r.width)),Math.max(0,Math.min(cv.height-1,(e.clientY-r.top)*cv.height/r.height))]}
+cv.onpointerdown=e=>{if(!points)return;let a=xy(e),ds=points.map(p=>dist(p,a));chosen=ds.indexOf(Math.min(...ds));cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(chosen<0||!src)return;points[chosen]=xy(e);result=null;plot()};
+cv.onpointerup=cv.onpointercancel=()=>{chosen=-1;if(src)analyze()};
+})();
+</script>

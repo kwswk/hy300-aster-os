@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aster Remote</title>
+<style>
+*{box-sizing:border-box}body{background:linear-gradient(#202940,#0a1120 55%);margin:auto;max-width:435px;min-height:100svh;padding:5vh 22px;color:#f6fbff;font:16px system-ui}header,section{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}header{color:#8df4dc;letter-spacing:3px}small{letter-spacing:0;color:#ced8eb}button{font:600 17px system-ui;color:inherit;background:#253550;border:0;border-radius:18px;height:clamp(48px,8vh,72px);flex:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:active{background:white!important;color:#132034;transform:scale(.94)}main{display:grid;grid-template-columns:repeat(3,1fr);width:min(80vw,36vh,340px);aspect-ratio:1;margin:3vh auto;border-radius:100%;background:#1e304b;overflow:hidden}main button{height:100%;background:none;font-size:26px;border-radius:50%}#ok{background:#8df4dc;color:#091b29;font-size:22px}p{color:#c0cfe6;font-size:14px;line-height:1.45}h3{font-size:12px;letter-spacing:2px;color:#8df4dc;margin-top:3vh}
+</style>
+<header><b>✦ ASTER</b><small id=status>HY300</small></header>
+<section><button data-k=back>↩ Back</button><button data-k=home>Home</button><button data-k=menu>Menu</button></section>
+<main><i></i><button data-k=up>▲</button><i></i><button data-k=left>◀</button><button id=ok data-k=ok>OK</button><button data-k=right>▶</button><i></i><button data-k=down>▼</button></main>
+<section><button data-k=minus>Vol −</button><button data-k=play>▶ Ⅱ</button><button data-k=plus>Vol +</button></section>
+<h3>ALIGNMENT · 邊位修正</h3>
+<section><button data-k=grid>Test grid</button><button data-k=project>Projection</button></section>
+<p>Choose Keystone Correction in Projection. Check the projected edges against the grid. For a fixed installation, use manual adjustment if Auto leaves uneven corners.</p>
+<script>
+const token=location.hash.slice(1),statusEl=document.querySelector('small');
+let queue=Promise.resolve();
+async function send(key){
+ statusEl.textContent='Connecting…';
+ try{const r=await fetch('/key',{method:'POST',headers:{'X-Remote':token},body:key,signal:AbortSignal.timeout(8000)});
+ statusEl.textContent=r.ok?'HY300 · Connected':r.status===403?'Scan QR again':'Check projector';}
+ catch(e){statusEl.textContent='Check Mac and Wi-Fi'}
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{queue=queue.then(()=>send(b.dataset.k))});
+queue=send('status');
+</script>
