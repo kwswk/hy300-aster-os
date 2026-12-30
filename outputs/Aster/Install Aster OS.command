@@ -26,5 +26,5 @@ sleep 2
 ./Start\ Remote.command
 sleep 5
 device reverse --list | grep -q 'tcp:8790 tcp:8790' || stop_install 'Aster OS is installed. Check the Mac helper and Wi-Fi.'
-curl -fsS --connect-timeout 3 --max-time 8 http://192.168.1.212:8788/ | grep -q 'ASTER OS' || stop_install 'Check Phone on Aster Home to enable the remote.'
+curl --noproxy 192.168.1.212 -fsS --connect-timeout 3 --max-time 8 http://192.168.1.212:8788/ | grep 'ASTER OS' >/dev/null || stop_install 'Check Phone on Aster Home to enable the remote.'
 echo "Aster OS 6.2 is running. Corners match. Refresh your phone remote."
