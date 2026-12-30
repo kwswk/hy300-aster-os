@@ -106,4 +106,18 @@ public class RowTest{
    assertTrue(out.toString(),out.toString().contains("204"));assertTrue(d.connected());
   }
  }
+
+ @Test public void emulatorProduct() throws Exception {
+   Home.Deck d=h.new Deck(true);h.deck=d;h.shell=new Shell(h);
+   d.layout(0,0,1280,720);d.loadFav();d.panel(0);
+   assertEquals("Movies",d.names[0]);
+   for(String id:d.fav)assertEquals("",id);
+   snap(d,"aster-lab-home");
+   d.select();assertEquals(0,d.editing);assertFalse(d.apps.contains("yt"));
+   d.panel(8);assertEquals(3,h.shell.items.length);d.select();assertEquals(16,d.mode);
+   d.panel(8);d.pos=1;d.select();assertEquals(2,d.mode);d.select();assertEquals(8,d.mode);
+   d.panel(14);assertEquals("Manage apps",h.shell.items[2]);snap(d,"aster-lab-system");
+   d.panel(3);d.pos=9;d.select();
+   assertEquals(android.provider.Settings.ACTION_HOME_SETTINGS,Shadows.shadowOf(h).getNextStartedActivity().getAction());
+ }
 }

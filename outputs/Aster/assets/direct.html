@@ -141,7 +141,7 @@ form{margin-top:14svh}h1{font-size:34px;letter-spacing:-1px}form button,input{wi
 #pqRows output{float:right;color:#8df4dc;font-variant-numeric:tabular-nums}
 #pq input{height:36px;padding:0;margin:4px 0 0;width:100%;accent-color:#8df4dc}
 #pqStatus,#zoomInfo,#inputNote{color:#8df4dc}#pq button:disabled{opacity:.45}
-#inputbar{display:flex;gap:10px;margin-top:10px}#inputbar button,#liveKeys{font-size:14px;height:40px;background:#17273f;border-radius:12px;color:#afc5de}
+#inputbar[hidden]{display:none}#inputbar{display:flex;gap:10px;margin-top:10px}#inputbar button,#liveKeys{font-size:14px;height:40px;background:#17273f;border-radius:12px;color:#afc5de}
 #inputbar button[aria-pressed=true],#liveKeys[aria-pressed=true]{background:#8df4dc;color:#091b29}
 #pad{border:1px solid #435773;border-radius:24px;background:radial-gradient(#425876 1px,transparent 1px) 0 0/16px 16px,#142239;height:31svh;min-height:164px;margin:2svh auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#bbd2e8;font-size:14px;text-align:center}
 #pad:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:7px}#pad b{color:#8df4dc;font-size:32px}
@@ -167,7 +167,14 @@ async function send(key){
   if(r.status===403){save('');show(false);state.textContent='Pair again';return}
   if(!r.ok){state.textContent=r.status===409?'Check Mac helper':'Try again';if(key.startsWith('text:'))el('feedback').textContent='Could not confirm delivery. Check the field and Mac helper.';return}
   if(key.startsWith('text:')){if(btoaSafe(el('message').value)===key.slice(5))el('message').value='';el('feedback').textContent='Sent. Check the selected field on the projector.'}
-  if(key==='status'){current=await r.text();show(true);syncPins()}
+  if(key==='status'){
+   current=await r.text();show(true);syncPins();
+   const emulator=current==='Aster Lab';
+   for(const id of ['keyboard','picture','opt','inputbar'])el(id).hidden=emulator;
+   document.querySelector('[data-k=airplay]').textContent=emulator?'Display':'AirPlay';
+   document.querySelector('[data-k=hdmi]').textContent=emulator?'Movies':'HDMI';
+   el('forget').previousElementSibling.textContent=emulator?'Emulator preview · Use the D-pad on Aster Home.':'Keep the Mac helper awake for navigation in other apps.';
+  }
   if(key==='ok')setTimeout(syncPins,400);
   state.textContent=current||'Connected';
  }catch{state.textContent='Reconnecting…'}

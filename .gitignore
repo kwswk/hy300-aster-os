@@ -34,3 +34,13 @@
 *.pem
 *.key
 __pycache__/
+
+!/aosp/
+/aosp/*
+!/aosp/Android.bp
+!/aosp/aster.mk
+!/aosp/stage.py
+!/aosp/README.md
+!/aosp/*.mk
+!/aosp/*.py
+!/aosp/*.sh

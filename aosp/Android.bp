@@ -1,0 +1,22 @@
+// Staged by stage.py. Use the product's ordinary app signing key.
+java_import {
+    name: "AsterZxingCore",
+    jars: ["core-3.5.3.jar"],
+    sdk_version: "current",
+}
+
+android_app {
+    name: "AsterHome",
+    srcs: ["*.java"],
+    manifest: "AndroidManifest.xml",
+    resource_dirs: ["res"],
+    asset_dirs: ["assets"],
+    static_libs: ["AsterZxingCore"],
+    sdk_version: "current",
+    min_sdk_version: "26",
+    product_specific: true,
+    // Picture is invoked by class name from the optional Mac helper.
+    optimize: {
+        enabled: false,
+    },
+}

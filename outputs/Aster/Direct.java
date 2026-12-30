@@ -179,6 +179,7 @@ final class Direct extends Thread {
         boolean first=!connected();lastSeen=now;
         if(first)h.deck.postInvalidate();
         if(key.equals("status")){
+            if(h.deck.lab){reply(s,200,"Aster Lab".getBytes("UTF-8"));return;}
             bridge=Bridge.press(h,"status");
             reply(s,200,(bridge?"Full remote":h.front?"Aster controls":"Mac offline").getBytes("UTF-8"));return;
         }

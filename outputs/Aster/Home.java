@@ -73,7 +73,7 @@ public class Home extends Activity {
         super.onCreate(b);
         deck=new Deck();shell=new Shell(this);
         setContentView(deck);deck.loadFav();handle(getIntent());
-        if(getPreferences(0).getBoolean("remote",true))enableRemote();
+        if(getPreferences(0).getBoolean("remote",!deck.lab))enableRemote();
         tone(getPreferences(0).getInt("sound",0));
         getWindow().addOnFrameMetricsAvailableListener(new Window.OnFrameMetricsAvailableListener(){
             public void onFrameMetricsAvailable(Window w,FrameMetrics m,int skipped){
@@ -85,7 +85,7 @@ public class Home extends Activity {
         super.onWindowFocusChanged(focus);
         if(focus) getWindow().getDecorView().setSystemUiVisibility(5894);
     }
-    protected void onResume(){super.onResume();front=true;if(movie!=null&&filmResume)movie.start();shell.refresh();deck.loadFav();if(getPreferences(0).getBoolean("remote",true))enableRemote();deck.invalidate();if(deck.mode==1)deck.refresh();}
+    protected void onResume(){super.onResume();front=true;if(movie!=null&&filmResume)movie.start();shell.refresh();deck.loadFav();if(getPreferences(0).getBoolean("remote",!deck.lab))enableRemote();deck.invalidate();if(deck.mode==1)deck.refresh();}
     protected void onNewIntent(Intent i){super.onNewIntent(i);closeMovie();if(direct!=null)direct.h=this;deck.mode=initial(i);deck.pos=deck.mode==0?8:0;deck.editing=-1;shell.refresh();deck.invalidate();handle(i);}
     int level=-1,maxVolume;
     public boolean onKeyDown(int key,KeyEvent event){
@@ -189,7 +189,21 @@ public class Home extends Activity {
         ArrayList<String> apps=new ArrayList<>(),labels=new ArrayList<>();
         ArrayList<Drawable> icons=new ArrayList<>();
         int white=0xfffafbff,mint=0xff8df4dc;
-        Deck(){super(Home.this);setFocusableInTouchMode(true);requestFocus();}
+        final boolean lab;
+        Deck(){this("aster_x86_64".equals(Build.PRODUCT));}
+        Deck(boolean emulator){
+            super(Home.this);
+            lab=emulator;
+            if(lab){
+                Arrays.fill(defaults,"");
+                sym[0]="▶";names[0]="Movies";titles[0]="Local movies";sub[0]="Choose a video from Android storage";
+                names[1]="Display";titles[1]="Display settings";sub[1]="Adjust the Android display";
+                names[2]="Storage";titles[2]="Device storage";sub[2]="Review storage and free space";
+                sub[4]="Preview SmartFit and inspect test patterns";
+                tools[6]="Display";tools[9]="Default Home";tools[10]="Manage apps";tools[11]="Settings";
+            }
+            setFocusableInTouchMode(true);requestFocus();
+        }
         final String yt="com.google.android.youtube.tv";
         final String[] defaults={yt,"com.android.vending","com.weenas.castbay","com.softwinner.TvdFileManager",""};
         String[] fav=new String[5],caption=new String[5];
@@ -325,11 +339,17 @@ public class Home extends Activity {
                     apps.add(id);labels.add(r.loadLabel(pm).toString());icons.add(r.loadIcon(pm));
                 }
             if(editing>=0&&!fav[editing].isEmpty()){apps.add(0,"clear");labels.add(0,"Remove pin");icons.add(0,getDrawable(android.R.drawable.ic_menu_delete));}
-            if(editing>=0&&launchFor(yt)==null){apps.add("yt");labels.add("YouTube · Store");icons.add(getPackageManager().getDefaultActivityIcon());}
+            if(!lab&&editing>=0&&launchFor(yt)==null){apps.add("yt");labels.add("YouTube · Store");icons.add(getPackageManager().getDefaultActivityIcon());}
             if(mode==1)pos=Math.max(0,Math.min(pos,apps.size()-1));
             invalidate();
         }
         void start(String id){
+            if(lab){
+                if(id.equals(targets[0])){pickMovie();return;}
+                if(id.equals(targets[1])||id.equals(proj)){shell.launch(android.provider.Settings.ACTION_DISPLAY_SETTINGS);return;}
+                if(id.equals(targets[2])){shell.launch(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS);return;}
+                if(id.equals(targets[5])){shell.launch(android.provider.Settings.ACTION_SETTINGS);return;}
+            }
             try{startActivity(new Intent(Intent.ACTION_MAIN).setComponent(ComponentName.unflattenFromString(id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));}
             catch(Exception e){Toast.makeText(getContext(),"Unavailable on this projector",0).show();}
         }
@@ -347,6 +367,12 @@ public class Home extends Activity {
                 invalidate();return;
             }
             if(mode==6){invalidate();return;}
+            if(lab){
+                if(pos==6){shell.launch(android.provider.Settings.ACTION_DISPLAY_SETTINGS);return;}
+                if(pos==9){shell.launch(android.provider.Settings.ACTION_HOME_SETTINGS);return;}
+                if(pos==10){shell.launch(android.provider.Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);return;}
+                if(pos==11){shell.launch(android.provider.Settings.ACTION_SETTINGS);return;}
+            }
             switch(pos){
                 case 0:panel(10);break;
                 case 1:panel(11);break;
@@ -409,7 +435,7 @@ public class Home extends Activity {
             if(mode>=8){shell.choose();return;}if(mode==7){panel(2);return;}if(mode==0&&pos>=8)favorite(pos-8);
             else if(mode>=3)openTool();
             else if(mode==0&&pos>=5){last=pos;panel(pos-2);}
-            else if(mode==2)panel(9);
+            else if(mode==2)panel(lab?8:9);
             else if(mode==1){if(!apps.isEmpty()){if(editing>=0)assign();else start(apps.get(pos));}}
             else if(pos==3||pos==4){last=pos;panel(pos==3?1:8);if(mode==1)refresh();}
             else start(targets[pos]);
@@ -542,7 +568,7 @@ public class Home extends Activity {
             for(int i=0;i<4;i++)text(c,""+(i+1),i%2==0?42:1210,i<2?65:683,32,white,true);
             if(mode==16)return;
             box(c,320,300,640,120,0xff101b29);
-            text(c,"OK    Fine-tune by eye",365,352,29,mint,true);
+            text(c,lab?"OK    Picture preview":"OK    Fine-tune by eye",365,352,29,mint,true);
             text(c,"Adjust the white frame from your seat",365,391,22,white,false);
         }
         Bitmap sky;

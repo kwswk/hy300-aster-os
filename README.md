@@ -27,3 +27,7 @@ node work/check-trim.cjs
 ```
 
 The phone test uses Playwright with Chromium and simulated responses. Run it with node work/v61phone.cjs. The Android tests in work/rowtest.sh depend on a local Robolectric cache and Android 11 instrumented SDK in work/robosdk. Generated builds, caches, session data and calibration backups are excluded. Physical picture controls and input acceleration still require testing on the target device.
+
+## AOSP integration
+
+See the [optional Aster Home product module](aosp/README.md) for source staging and hardware prerequisites.

@@ -1,0 +1,59 @@
+# Aster Home for AOSP
+
+This is an optional source module for an existing Android product. The first target is Android 11 (API 30), matching the T08 vendor environment. It contains no kernel, bootloader, vendor binaries or flashable image.
+
+## Stage the launcher
+
+From the Aster checkout, point AOSP_ROOT at a separate Linux AOSP tree. Supply ZXing Core 3.5.3 or let the script locate it in the Gradle cache.
+
+```sh
+python3 aosp/stage.py "${AOSP_ROOT:?}/vendor/aster/home" --zxing /path/to/core-3.5.3.jar
+```
+
+The script copies only the app source, assets, manifest, resources, build definitions and pinned dependency. It refuses an existing destination. Keep the whole Aster checkout outside the Android source tree.
+
+## Integrate on a disposable test product
+
+In the test product makefile add
+
+```make
+$(call inherit-product, vendor/aster/home/aster.mk)
+```
+
+From the Android tree, source build/envsetup.sh, select the test product with lunch, then run `m AsterHome`. Build the product image separately. Keep the original Home available and select Aster manually for initial testing. No platform privileges are requested. Product signing can differ from an existing local installation. Do not use the Mac update installer across different signing keys.
+
+## Validation before a device build
+
+- Test Home selection, app installation and launch, favorite persistence, D-pad, keyboard and recovery on a disposable Android image. AOSP alone does not include Play Store or Google Play services.
+- Match the exact T08 QZ vendor kernel, partition map, display service, thermal control, Wi-Fi, HDMI, audio and video decoders. Check the eight keystone readings without changing them. A generic Android image cannot supply the Hotack service.
+- Establish a tested stock recovery path before any device work. No flashing is part of staging.
+
+Local checks covered Java compilation with SDK 37, Android 11 resource linking with the Robolectric framework, and simulated helper paths. The Soong module and product image still need a full Android build and hardware validation.
+
+## Aster Lab emulator (Android 11, x86_64)
+
+Use a clean Android 11 Linux checkout, for example android-11.0.0_r1. This is an emulator target with a stock fallback launcher. Never flash emulator output on a projector.
+
+Install Pillow 9.1 or later for the original 24 fps boot animation. From this repository, stage into an empty location. The source tree may also be staged on a Mac and copied to Linux preserving vendor/aster/home. Add --zxing /path/to/core-3.5.3.jar to both Python commands when the Gradle cache is unavailable.
+
+```bash
+python3 -B aosp/check.py
+python3 -B aosp/stage.py --emulator "${AOSP_ROOT:?}/vendor/aster/home"
+cd "$AOSP_ROOT"
+source build/envsetup.sh
+lunch aster_x86_64-userdebug
+m AsterHome
+m
+emulator -skin 1280x720
+```
+
+In another terminal with adb available, run from the Aster repository after Android boots and the lock screen is dismissed.
+
+```bash
+adb devices
+bash aosp/smoke.sh emulator-5554
+```
+
+Test the default Home chooser, open Android settings, install a test APK, pin it and launch it. Confirm favorites survive a restart. The emulator uses local movies, display and storage shortcuts. The phone server starts disabled. Hardware picture controls and Mac-assisted correction require a physical device. The boot animation is scoped to the lab product.
+
+The emulator makefiles follow the [Android 11 x86_64 product](https://github.com/aosp-mirror/platform_build/blob/android-11.0.0_r1/target/product/aosp_x86_64.mk) and [Android product configuration guide](https://source.android.com/docs/setup/create/new-device). A successful offline stage or launcher test does not verify Soong, image generation or boot.

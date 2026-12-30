@@ -32,6 +32,11 @@ final class Shell {
         d.pos=0;
         switch(d.mode){
           case 8:
+            if(d.lab){
+                menu("Alignment","Picture preview","Aster Lab","SmartFit","Test grid","Phone scan chart");
+                info="Test image size and patterns here. Four-corner correction requires the projector.";
+                break;
+            }
             menu("Alignment","Picture shape","Start from your usual seat.","Fine-tune by eye","SmartFit","Test grid","Phone scan chart","Saved positions","Factory controls");
             info="Check the white frame first. A tilted camera can hide a wider edge. Use the phone for scans and saved positions.";break;
           case 9:
@@ -82,6 +87,7 @@ final class Shell {
             info="Sleep sends the Android standby key through the Mac. Use the physical power button to wake the projector. The fan and light follow the factory firmware.";break;
           case 14:
             menu("System","Aster OS 6.1","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Recovery","Android settings","Factory settings");
+            if(d.lab)menu("System","Aster Lab","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Manage apps","Android settings");
             ComponentName home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivity(h.getPackageManager());
             info=home!=null&&h.getPackageName().equals(home.getPackageName())?"Aster is your default Home. Press Home from any app to return.":"Choose Aster OS as the default Home to return here on startup.";
             break;
@@ -111,6 +117,12 @@ final class Shell {
         int p=d.pos;
         switch(d.mode){
             case 8:
+                if(d.lab){
+                    if(p==0)d.fit(d.savedFit==100?90:d.savedFit,false);
+                    else if(p==1)d.panel(2);
+                    else if(p==2)d.panel(7);
+                    break;
+                }
                 if(p==0)d.panel(9);
                 if(p==1)d.fit(d.savedFit==100?90:d.savedFit,false);
                 if(p==2)d.panel(2);
@@ -153,7 +165,7 @@ final class Shell {
             case 14:
                 if(p==0)d.panel(6);
                 if(p==1)launch(Settings.ACTION_HOME_SETTINGS);
-                if(p==2){if(!confirm)confirm=true;else command("recovery","");}
+                if(p==2){if(d.lab)launch(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);else if(!confirm)confirm=true;else command("recovery","");}
                 if(p==3)launch(Settings.ACTION_SETTINGS);
                 if(p==4)d.start(d.targets[5]);
                 break;
@@ -282,7 +294,7 @@ final class Shell {
         String head=confirm?(d.mode==13?"Sleep now?":d.mode==15?"Restore position?":"Toggle recovery?"):headline;
         label(c,head,622,220,41,white,548);
         label(c,confirm?"OK to confirm   ·   Back to cancel":hint,622,267,24,cyan,550);
-        String body=d.mode==8&&d.pos==1?"Try 90% for a smaller picture. Saving affects Aster only. To resize video, open Factory controls and choose Screen Zoom.":confirm&&d.mode==15?items[d.pos]:confirm&&d.mode==14?"The Mac can return to Aster when the original launcher takes over. Choose Recovery again to turn this off.":info;
+        String body=!d.lab&&d.mode==8&&d.pos==1?"Try 90% for a smaller picture. Saving affects Aster only. To resize video, open Factory controls and choose Screen Zoom.":confirm&&d.mode==15?items[d.pos]:confirm&&d.mode==14?"The Mac can return to Aster when the original launcher takes over. Choose Recovery again to turn this off.":info;
         d.p.setTypeface(Typeface.DEFAULT);d.p.setTextSize(24);
         String line="";int y=338;
         for(String word:body.split(" +")){
