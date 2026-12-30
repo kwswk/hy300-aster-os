@@ -60,6 +60,20 @@ public class RowTest{
     assertEquals(12,d.pos);d.moveHome(22);assertEquals(12,d.pos);
     d.onKeyDown(82,new KeyEvent(0,82));assertEquals(4,d.editing);
  }
+ @Test public void scaledDetail(){
+  Home.Deck d=h.deck;d.savedFit=85;d.panel(0);
+  assertEquals(1,d.detailCell(0,0));assertEquals(142,d.detailCell(1279,719));
+  d.panel(7);assertEquals(0,d.detailCell(0,0));assertEquals(143,d.detailCell(1279,719));
+ }
+ @Test public void combinedSize()throws Exception{
+  Home.Deck d=h.deck;d.savedFit=100;
+  d.factoryZoom=90;assertEquals(100,d.initialFit());
+  d.factoryZoom=95;assertEquals(95,d.initialFit());
+  d.factoryZoom=80;assertEquals(100,d.initialFit());
+  d.factoryZoom=100;assertEquals(90,d.initialFit());
+  d.factoryZoom=90;d.fit(d.initialFit(),false);snap(d,"combined-size");
+  assertTrue(pins(new Direct(h),"fit:read",h.getPreferences(0).getString("proToken","")).endsWith("100"));
+ }
  @Test public void sizing()throws Exception{
   Home.Deck d=h.deck;d.panel(8);d.pos=1;d.select();assertEquals(16,d.mode);assertEquals(90,d.trial);
   for(int n:new int[]{85,90,95,100}){
@@ -76,7 +90,7 @@ public class RowTest{
   d.fit(100,true);assertEquals(1f,d.fitScale(),0f);
  }
  @Test public void panels()throws Exception{
-    for(int i:new int[]{0,3,4,6,8,9,10,11,12,13,14,15}){h.deck.panel(i);snap(h.deck,"os-"+i);}
+    for(int i:new int[]{0,3,4,6,7,8,9,10,11,12,13,14,15}){h.deck.panel(i);snap(h.deck,"os-"+i);}
     h.deck.panel(0);h.deck.pos=4;h.deck.select();assertEquals(8,h.deck.mode);
     h.deck.select();assertEquals(9,h.deck.mode);
     Shell s=h.shell;s.base=new int[]{30,114,85,165,3,152,9,57};s.change(1);snap(h.deck,"os-preview");

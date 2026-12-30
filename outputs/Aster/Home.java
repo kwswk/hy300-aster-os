@@ -466,6 +466,11 @@ public class Home extends Activity {
         }
         int savedFit=Math.max(85,Math.min(100,getPreferences(0).getInt("smartFit",100)));
         int trial=90;
+        int factoryZoom;
+        int initialFit(){
+            if(savedFit!=100)return savedFit;
+            return factoryZoom==0?90:Math.min(100,Math.round(9000f/factoryZoom));
+        }
         float fitScale(){
             // Calibration frames must always cover the entire projector output.
             if(mode==2||mode==7||mode==9)return 1;
@@ -477,15 +482,15 @@ public class Home extends Activity {
                 savedFit=trial;
                 getPreferences(0).edit().putInt("smartFit",savedFit).apply();
                 panel(0);
-            }else panel(16);
+            }else if(mode==16)invalidate();else panel(16);
         }
         void fitView(Canvas c){
             grid(c);
             box(c,254,217,772,286,0xff111f35);
             text(c,"S M A R T F I T     /     P R E V I E W",306,273,24,mint,true);
             text(c,trial+"%",302,371,76,white,true);
-            text(c,(1280*trial/100)+" × "+(720*trial/100)+"   ·   16:9",596,326,28,white,true);
-            text(c,((100-trial)/2f)+"% margin per side",596,365,23,mint,false);
+            text(c,factoryZoom>0?"Factory zoom  "+factoryZoom+"%":"Aster size only",596,326,28,white,true);
+            text(c,factoryZoom>0?"Est. width  "+Math.round(factoryZoom*trial/100f)+"%":((100-trial)/2f)+"% margin per side",596,365,23,mint,false);
             text(c,"←  →   Size      OK   Save for Aster      Back   Cancel",306,442,24,white,true);
             text(c,"Menu   Play a local video at this size",306,490,23,0xffb7c8df,false);
         }
@@ -534,10 +539,15 @@ public class Home extends Activity {
                 for(int b=0;b<3;b++)c.drawRect(x+48,y+46+b*5,x+64,y+48+b*5,p);
             }
         }
+        int detailCell(float x,float y){
+            float f=fitScale();
+            int col=(int)((640+(x-640)*f)/80),row=(int)((360+(y-360)*f)/80);
+            return Math.max(0,Math.min(8,row))*16+Math.max(0,Math.min(15,col));
+        }
         void text(Canvas c,String s,int x,int y,int size,int color,boolean bold){
             p.setColor(color);p.setTextSize(size);p.setTypeface(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT);
             if(detail.length()!=144||mode==2||mode==7||size>55||!front){c.drawText(s,x,y,p);return;}
-            int cell=Math.min(8,Math.max(0,(y-size/2)/80))*16+Math.min(15,Math.max(0,(x+(int)p.measureText(s)/2)/80));
+            int cell=detailCell(x+p.measureText(s)/2,y-size/2f);
             int boost=detail.charAt(cell)-48;
             if(boost<=0){c.drawText(s,x,y,p);return;}
             String key=color+"/"+size+"/"+bold+"/"+boost+"/"+s;

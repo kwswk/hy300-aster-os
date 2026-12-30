@@ -65,3 +65,15 @@ In Aster Lab select Phone and press OK to enable the remote. With the emulator s
 adb -s emulator-5554 forward --no-rebind tcp:8788 tcp:8788
 ```
 Open http://127.0.0.1:8788/ on the development computer and enter the code shown in Lab. Use this exact address so the browser origin matches. The Lab server listens on emulator loopback only. A physical phone cannot scan a loopback address. The physical projector still uses Wi-Fi pairing. In other apps Lab offers volume, playback and Home. Return to Aster to navigate. Stop the remote from Phone and remove the forwarding with `adb -s emulator-5554 forward --remove tcp:8788`.
+
+## T08 hardware check
+
+With an already authorized ADB connection, run the read-only report from the repository root.
+
+```sh
+python3 outputs/Aster/projection.py 192.168.1.212:5555
+```
+
+The earlier device inventory reported Wi-Fi ID `C8A1:0082`. The [Linux T08 profile](https://github.com/well0nez/allwinner-h713-linux/blob/main/boards/hy300-t08/README.md) lists `5449:0145`. Check the live result before choosing drivers. Missing fields remain unknown. Even a matching ID cannot establish panel timing, board revision, boot compatibility or recovery support.
+
+Aster records corners clockwise from top left. Map bottom corners by name when comparing driver data. Keep Android factory zoom separate from the optional vendor aspect hint `zoom_scale`. The [other HY300 Android study](https://github.com/carlosbrito92/hy300-projector-re/blob/main/DOCUMENTACAO-PROJETOR.md) concerns a different build. Verify the compositor and vendor interfaces on this unit before planning system-wide correction. Keep the original firmware and a verified recovery path before testing any board image.

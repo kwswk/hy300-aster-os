@@ -1,4 +1,4 @@
-# Aster OS 6.1 for the HY300 T08
+# Aster OS 6.2 for the HY300 T08
 
 ## Install on this Mac
 
@@ -6,7 +6,7 @@ Keep the Aster folder and its sibling work directory in their original project. 
 
 Aster OS is a launcher and control interface over the existing Android firmware. Android handles joining networks, pairing Bluetooth devices, input method consent, some volume and power overlays, and the boot sequence. The original settings and launcher are retained.
 
-## Phone controls in 6.1
+## Phone controls in 6.2
 
 These additions need the paired Mac helper. Tested with simulated responses only. Use a trusted private network. The remote uses plain HTTP. Keep passwords and codes out of both typing modes.
 
@@ -18,7 +18,9 @@ Design references include [FastProjector](https://github.com/shaaz1000/fastproje
 
 ## SmartFit for a smaller room
 
-Choose **Alignment → SmartFit**, or refresh the phone remote and open **Calibrate → SmartFit** with Aster in front. The first preview is 90% of the current width and height. Left and Right adjust the preview from 85% to 100%. OK saves the size for Aster. Back cancels. Select 100% and save to reset. The full-size measurement grid, calibration chart and manual edge preview remain unscaled so that measurements are consistent. SmartFit is separate from the saved corner profiles.
+Choose **Alignment → SmartFit**, or refresh the phone remote and open **Calibrate → SmartFit** with Aster in front. When the saved Aster scale is 100%, the preview aims for about 90% combined width if the factory zoom is available. For example, 90% factory zoom and 100% Aster scale give an estimated 90% width. Aster cannot enlarge the picture beyond the factory setting. With unknown zoom the default preview uses 90% of the current picture. Left and Right adjust the preview from 85% to 100%. OK saves the size for Aster. Back cancels. Select 100% and save to reset. The full-size measurement grid, calibration chart and manual edge preview remain unscaled so that measurements are consistent. SmartFit is separate from saved corner profiles. Text sharpening follows the scaled position within Aster. This cannot refocus a lens or change other apps.
+
+New positions include any reported factory zoom, aspect, projection mode, automatic keystone state and firmware ID. Restore stops if a recorded value changes or becomes unavailable. Return to the original settings or make a new profile. Legacy profiles lack these checks. Keep the Mac helper up to date alongside the APK and refresh the phone page after updating.
 
 Press Menu on the SmartFit preview or tap **Play a local video at this size**. Choose a file in the projector's Android file picker. Playback depends on a compatible picker and decoder. Up and Down resize this playback session. OK toggles pause, Left and Right seek ten seconds and Back closes. Videos retain their aspect ratio. Black margins and digital resizing can reduce usable resolution. Compare actual fine details from the same seat.
 

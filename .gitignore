@@ -46,3 +46,6 @@ __pycache__/
 !/aosp/*.sh
 
 !/PRODUCT.md
+
+!/work/test_projection.py
+!/work/test-fit.cjs

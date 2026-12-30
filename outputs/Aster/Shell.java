@@ -37,8 +37,12 @@ final class Shell {
                 info="Test image size and patterns here. Four-corner correction requires the projector.";
                 break;
             }
+            checkZoom(revision);
             menu("Alignment","Picture shape","Start from your usual seat.","Fine-tune by eye","SmartFit","Test grid","Phone scan chart","Saved positions","Factory controls");
             info="Check the white frame first. A tilted camera can hide a wider edge. Use the phone for scans and saved positions.";break;
+          case 16:
+            if(!d.lab&&d.factoryZoom==0)checkZoom(revision);
+            break;
           case 9:
             Arrays.fill(delta,0);base=null;size=2;
             menu("Alignment","Fine-tune by eye","","Top wider","Bottom wider","Left taller","Right taller","Step","Apply","Discard");
@@ -86,7 +90,7 @@ final class Shell {
             menu("Power","Standby","Keep your place.","Return home","Sleep projector");
             info="Sleep sends the Android standby key through the Mac. Use the physical power button to wake the projector. The fan and light follow the factory firmware.";break;
           case 14:
-            menu("System","Aster OS 6.1","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Recovery","Android settings","Factory settings");
+            menu("System","Aster OS 6.2","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Recovery","Android settings","Factory settings");
             if(d.lab)menu("System","Aster Lab","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Manage apps","Android settings");
             ComponentName home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivity(h.getPackageManager());
             info=home!=null&&h.getPackageName().equals(home.getPackageName())?"Aster is your default Home. Press Home from any app to return.":"Choose Aster OS as the default Home to return here on startup.";
@@ -112,6 +116,18 @@ final class Shell {
         int pos=d.mode==10?0:d.mode==11?1:d.mode==8?2:d.mode==12?7:d.mode==13?11:8;
         d.panel(3);d.pos=pos;
     }
+    void checkZoom(int rev){
+        d.factoryZoom=0;
+        if(h.getSharedPreferences("bridge",0).getString("key","").isEmpty())return;
+        new Thread(()->{
+            try{
+                int z=new JSONObject(Bridge.query(h,"picture:zoom")).getInt("zoom");
+                if(z>=80&&z<=100)d.post(()->{
+                    if(revision==rev&&(d.mode==8||d.mode==16)){d.factoryZoom=z;d.invalidate();}
+                });
+            }catch(Exception ignored){ /* Local sizing still works without a helper. */ }
+        }).start();
+    }
     void choose(){
         if(busy)return;
         int p=d.pos;
@@ -124,7 +140,7 @@ final class Shell {
                     break;
                 }
                 if(p==0)d.panel(9);
-                if(p==1)d.fit(d.savedFit==100?90:d.savedFit,false);
+                if(p==1)d.fit(d.initialFit(),false);
                 if(p==2)d.panel(2);
                 if(p==3)d.panel(7);
                 if(p==4)d.panel(15);
@@ -226,7 +242,7 @@ final class Shell {
                 if(j.optBoolean("moving")||j.optBoolean("busy"))msg="Wait for a stable picture. Select Apply to retry.";
                 else{
                     for(int i=0;i<8;i++)loaded[i]=j.getJSONArray("values").getInt(i);
-                    angles=j.getJSONArray("tilt").join(",");
+                    angles=j.getJSONArray("tilt").join(",")+(j.has("stamp")?":"+j.getString("stamp"):"");
                 }
             }catch(Exception e){msg="Check the Mac helper. Select Apply to retry.";}
             final String t=angles,m=msg;
@@ -244,7 +260,9 @@ final class Shell {
                     String id=it.next();
                     if(!id.matches("undo|baseline|original|[0-9a-f]{12}"))continue;
                     int index=id.equals("undo")?0:ids.size();
-                    ids.add(index,id);names.add(index,db.getJSONObject(id).getString("name"));
+                    JSONObject profile=db.getJSONObject(id);
+                    String seat=profile.optString("seat","");
+                    ids.add(index,id);names.add(index,profile.getString("name")+(seat.isEmpty()?"":" · "+seat));
                 }
                 msg="Select a position and press OK twice to restore it. This moves all four corners. Save new positions from your phone.";
             }catch(Exception ignored){names.clear();ids.clear();}
@@ -294,7 +312,7 @@ final class Shell {
         String head=confirm?(d.mode==13?"Sleep now?":d.mode==15?"Restore position?":"Toggle recovery?"):headline;
         label(c,head,622,220,41,white,548);
         label(c,confirm?"OK to confirm   ·   Back to cancel":hint,622,267,24,cyan,550);
-        String body=!d.lab&&d.mode==8&&d.pos==1?"Try 90% for a smaller picture. Saving affects Aster only. To resize video, open Factory controls and choose Screen Zoom.":confirm&&d.mode==15?items[d.pos]:confirm&&d.mode==14?"The Mac can return to Aster when the original launcher takes over. Choose Recovery again to turn this off.":info;
+        String body=!d.lab&&d.mode==8&&d.pos==1?(d.factoryZoom>0?"Factory zoom "+d.factoryZoom+"%. SmartFit applies another scale inside Aster. Choose 100% in Aster to keep the factory size.":"Adjust Aster only. Check factory zoom before shrinking the picture twice."):confirm&&d.mode==15?items[d.pos]:confirm&&d.mode==14?"The Mac can return to Aster when the original launcher takes over. Choose Recovery again to turn this off.":info;
         d.p.setTypeface(Typeface.DEFAULT);d.p.setTextSize(24);
         String line="";int y=338;
         for(String word:body.split(" +")){

@@ -1,4 +1,5 @@
 """Bounded keystone changes for this HY300, using vendor UI and read-back."""
+import projection
 import json, math, os, pathlib, re, subprocess, threading, time
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE.parent.parent/'work'/'optical-profiles.json'
@@ -11,16 +12,17 @@ last=None
 motion_until=0
 def sh(cmd):
     return subprocess.check_output(ADB+['shell',cmd],timeout=5).decode().strip()
-def read():
+def read(display=False):
     global last,motion_until
-    raw=sh('getprop | grep persist.display.keystone_; cat /sys/class/input/input*/stk83xx/value')
+    raw=sh((projection.PROBE if display else 'getprop | grep persist.display.keystone_')+'; cat /sys/class/input/input*/stk83xx/value')
     k=dict(re.findall(r'keystone_(..[xy])\]: \[(\d+)\]',raw))
-    values=[int(k[p+d]) for p in ('lt','rt','rb','lb') for d in 'xy']
+    values=[int(k[p+d]) for p in projection.ORDER for d in 'xy']
     x,y,z=map(int,raw.splitlines()[-1].split(','))
     if not 750<math.hypot(x,y,z)<1350: raise ValueError('Accelerometer is unsettled')
     angles=[round(math.degrees(math.atan2(-x,math.hypot(y,z))),1),round(math.degrees(math.atan2(-y,-z)),1)]
     if last and distance(last,angles)>0.65:motion_until=time.monotonic()+3
     last=angles
+    if display:return values,angles,projection.context(raw)
     return values,angles
 def distance(a,b):
     return math.hypot(*(x-y for x,y in zip(a,b)))
@@ -42,46 +44,61 @@ def handle(key,lock):
     with guard:
         db=load()
         if running:return dict(busy=True,message=message)
-        v,t=read()
+        v,t,ctx=read(True)
+        stamp=projection.signature(ctx)
         moving=motion_until>time.monotonic()
         if 'baseline' not in db:
-            db['baseline']=dict(name='Before phone calibration',values=v,tilt=t)
+            db['baseline']=dict(name='Before phone calibration',values=v,tilt=t,display=ctx)
             store(db)
         if key=='read':
-            return dict(busy=False,message=message,values=v,tilt=t,moving=moving,profiles=db)
+            return dict(busy=False,message=message,values=v,tilt=t,moving=moving,profiles=db,display=ctx,stamp=stamp)
         if key.startswith('save:'):
-            name=bytes.fromhex(key[5:]).decode().strip()
+            encoded,_,seat=key[5:].partition(':')
+            name=bytes.fromhex(encoded).decode().strip()
+            seat=bytes.fromhex(seat).decode().strip()
+            if seat and (len(seat)>24 or not seat.isprintable()):raise ValueError('Use a shorter seat label')
             if not name.isprintable() or not 1<=len(name)<=30:raise ValueError('Use 1–30 printable characters')
             if len(db)>=24:raise ValueError('Remove a saved profile first')
             if moving:raise ValueError('Wait for the sensor to settle')
-            db[os.urandom(6).hex()]=dict(name=name,values=v,tilt=t,detail=detail)
+            db[os.urandom(6).hex()]=dict(name=name,seat=seat,values=v,tilt=t,detail=detail,display=ctx)
             store(db);message='Profile saved'
         elif key.startswith('del:') and re.fullmatch('[a-f0-9]{12}',key[4:]):
             db.pop(key[4:],None);store(db);message='Profile removed'
         elif key.startswith(('apply:','restore:')):
+            if ctx['auto'] is True:raise ValueError('Switch auto keystone off before applying corners.')
             if moving:raise ValueError('Projector moved. Hold it still and check the scan.')
             if key.startswith('apply:'):
-                _,snap,proposal,tilt=key.split(':')
+                _,snap,proposal,tilt,*tags=key.split(':')
+                if tags and tags!=[stamp]:raise ValueError('Display settings changed. Scan again.')
+                if not re.fullmatch(r'-?[0-9]{1,3}(?:[.][0-9]+)?,-?[0-9]{1,3}(?:[.][0-9]+)?',tilt):
+                    raise ValueError('Invalid tilt reading')
                 if list(map(int,snap.split(',')))!=v or distance(t,list(map(float,tilt.split(','))))>0.8:
                     raise ValueError('Settings or tilt changed. Scan again.')
                 target=list(map(int,proposal.split(',')))
                 if len(target)!=8 or max(abs(a-b) for a,b in zip(target,v))>28:raise ValueError('Step exceeds scan limits')
-            else:target=db[key[8:]]['values']
+            else:
+                profile=db[key[8:]]
+                mismatch=projection.conflict(profile,ctx)
+                if mismatch:raise ValueError('Check '+', '.join(mismatch)+' before restoring this position.')
+                target=profile['values']
             if not bound(target) or not bound(v):raise ValueError('Offsets outside supported range')
             tuning=detail if key.startswith('apply:') else db[key[8:]].get('detail','')
             if not re.fullmatch('[0-9]{144}|',tuning):raise ValueError('Invalid profile')
             if target==v and tuning==detail:return dict(message='Already aligned to these values',busy=False)
-            db['undo']=dict(name="Undo last adjustment",values=v,tilt=t,detail=detail)
+            db['undo']=dict(name="Undo last adjustment",values=v,tilt=t,detail=detail,display=ctx)
             store(db)
             running=True;message='Opening manual correction…'
-            threading.Thread(target=worker,args=(v,target,lock,tuning,visual),daemon=True).start()
+            threading.Thread(target=worker,args=(v,target,lock,tuning,visual,ctx,t),daemon=True).start()
         else:raise ValueError('Invalid operation')
         return dict(message=message,busy=running)
-def worker(old,target,lock,tuning,visual=False):
+def worker(old,target,lock,tuning,visual,ctx,tilt):
     global running,message
     try:
         with lock:
-            if old!=target:apply(old,target)
+            now,angles,current=read(True)
+            if now!=old or ctx!=current or distance(tilt,angles)>.8 or time.monotonic()<motion_until:
+                raise RuntimeError('Display or tilt changed. Rescan.')
+            if old!=target:apply(old,target,ctx)
             page='--ez grid true' if visual else '--ei panel 7'
             sh('am start -a android.intent.action.MAIN -c android.intent.category.HOME -n local.aster.tv/.Home '+page+' --es tune '+(tuning or 'off'))
             message='Offsets verified. Check the grid from your seat.' if visual else 'Offsets verified. Take another photo to check the result.'
@@ -118,12 +135,13 @@ def active():
     hits=[i for i,(x,y) in enumerate([(96,96),(1184,96),(1184,624),(96,624)]) if pixel(x,y)[0]<150 and pixel(x,y)[2]>100]
     if len(hits)!=1:raise RuntimeError('Cannot confirm highlighted corner.')
     return hits[0]
-def apply(old,target):
+def apply(old,target,ctx):
     global message
     if not bound(old) or not bound(target):raise RuntimeError('Invalid offsets')
     if read()[0]!=old:raise RuntimeError('Settings changed. Rescan.')
     manual()
-    curr,base=read()
+    curr,base,current=read(True)
+    if current!=ctx:raise RuntimeError("Display settings changed. Check manual mode.")
     if curr!=old:raise RuntimeError('Correction changed on entering manual mode. Rescan.')
     start=active()
     for j in range(4):

@@ -158,6 +158,9 @@ final class Direct extends Thread {
             h.runOnUiThread(new Runnable(){public void run(){if(!stopped)h.deck.profile(key.substring(7));}});
             reply(s,204,empty);return;
         }
+        if(key.equals("fit:read")){
+            reply(s,200,Integer.toString(h.getPreferences(0).getInt("smartFit",100)).getBytes("US-ASCII"));return;
+        }
         if(key.matches("fit:(preview|save):(8[5-9]|9[0-9]|100)|fit:zoom|fit:movie:(8[5-9]|9[0-9]|100)")){
             if(!h.front){reply(s,409,empty);return;}
             h.runOnUiThread(()->{
