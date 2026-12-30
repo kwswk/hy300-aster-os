@@ -58,7 +58,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=requ
  assert.match(await p.locator('#live').innerText(),/Edge adjusted/);
  moving=true;await p.waitForSelector('[data-edge=top]:disabled');moving=false;
  await p.setViewportSize({width:320,height:610});assert.equal(await p.locator('#lab').evaluate(x=>x.scrollWidth<=x.clientWidth),true);
- await p.waitForSelector('[data-edge=top]:enabled');await tap('#showchart');
+ await p.waitForSelector('[data-edge=top]:enabled');await tap('[data-page=scan]');await tap('#showchart');
  await p.waitForFunction(()=>document.getElementById('live').textContent.includes('Chart requested'));
  const bytes=fs.readFileSync('work/os-7.png').toString('base64');
  const pic=await p.evaluate(async bytes=>{
@@ -66,6 +66,6 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=requ
  await p.locator('#choose').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(pic,'base64')});
  await p.waitForFunction(()=>document.getElementById('steps').textContent.includes('Aligned in this photo'));
  assert.equal(await p.locator('#apply').isDisabled(),true);
- await tap('#fitbox summary');await tap('#fitmovie');await p.waitForSelector('#lab',{state:'hidden'});assert(log.includes('fit:movie:91'));assert.deepEqual(errors,[]);console.log('Passed. Mobile layout, limit warning, cancel, 6-step command, progress lock, grid return, motion guard, camera scan and no-op guard.');
+ await tap('[data-page=adjust]');await tap('#fitbox summary');await tap('#fitmovie');await p.waitForSelector('#lab',{state:'hidden'});assert(log.includes('fit:movie:91'));assert.deepEqual(errors,[]);console.log('Passed. Mobile layout, limit warning, cancel, 6-step command, progress lock, grid return, motion guard, camera scan and no-op guard.');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

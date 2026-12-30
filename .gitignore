@@ -17,6 +17,7 @@
 !/outputs/Aster/assets/
 !/work/
 /work/*
+!/work/check-seat.cjs
 !/work/RowTest.java
 !/work/PictureTest.java
 !/work/rowtest.sh

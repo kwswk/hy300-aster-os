@@ -90,7 +90,7 @@ final class Shell {
             menu("Power","Standby","Keep your place.","Return home","Sleep projector");
             info="Sleep sends the Android standby key through the Mac. Use the physical power button to wake the projector. The fan and light follow the factory firmware.";break;
           case 14:
-            menu("System","Aster OS 6.2","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Recovery","Android settings","Factory settings");
+            menu("System","Aster OS 6.8","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Recovery","Android settings","Factory settings");
             if(d.lab)menu("System","Aster Lab","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Manage apps","Android settings");
             ComponentName home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivity(h.getPackageManager());
             info=home!=null&&h.getPackageName().equals(home.getPackageName())?"Aster is your default Home. Press Home from any app to return.":"Choose Aster OS as the default Home to return here on startup.";
@@ -200,7 +200,9 @@ final class Shell {
         if(k==24||k==25||k==164)return false;
         if(busy)return true;
         if(d.mode==16){
+            if(!d.trialFrame.isEmpty()&&k!=23&&k!=66&&k!=96)return true;
             if(k==82&&e.getRepeatCount()==0)h.pickMovie();
+            if(k==19||k==20)d.rotatePicture(d.trialAngle+(k==19?5:-5),false);
             if(k==21||k==22)d.fit(d.trial+(k==22?1:-1),false);
             if((k==23||k==66||k==96)&&e.getRepeatCount()==0)d.fit(d.trial,true);
             return true;

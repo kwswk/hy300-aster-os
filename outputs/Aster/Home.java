@@ -101,6 +101,17 @@ public class Home extends Activity {
     }
     AlertDialog typing;
     void handle(Intent i){
+        if(i.hasExtra("hardwareSeat")){
+            deck.hardwareSeat=i.getBooleanExtra("hardwareSeat",false);
+            getPreferences(0).edit().putBoolean("hardwareSeat",deck.hardwareSeat).apply();
+            i.removeExtra("hardwareSeat");
+            deck.invalidate();
+        }
+        String frame=i.getStringExtra("previewFrame");
+        if(frame!=null){
+            i.removeExtra("previewFrame");
+            deck.previewFrame(frame,i.getStringExtra("seatModel"));
+        }
         String tuning=i.getStringExtra("tune");
         if(tuning!=null&&(tuning.equals("off")||tuning.matches("[0-9]{144}"))){
             deck.profile(tuning.equals("off")?"":tuning);i.removeExtra("tune");
@@ -466,6 +477,66 @@ public class Home extends Activity {
         }
         int savedFit=Math.max(85,Math.min(100,getPreferences(0).getInt("smartFit",100)));
         int trial=90;
+        // Tenths of a degree, positive clockwise.
+        int savedAngle=clampAngle(getPreferences(0).getInt("pictureAngle",0));
+        int trialAngle=savedAngle;
+        boolean hardwareSeat=getPreferences(0).getBoolean("hardwareSeat",false);
+        String savedFrame=getPreferences(0).getString("seatFrame","");
+        String trialFrame="",trialModel="",savedModel=getPreferences(0).getString("seatModel","");
+        Matrix frameMatrix(String frame){
+            if(frame==null||!frame.matches("[0-9]{1,4}(,[0-9]{1,4}){7}"))return null;
+            String[] fields=frame.split(",");
+            float[] dst=new float[8];
+            for(int i=0;i<8;i++){
+                dst[i]=Integer.parseInt(fields[i]);
+                if(dst[i]>(i%2==0?1280:720))return null;
+            }
+            // Keep all corners in order and reject folded or very small frames.
+            for(int i=0;i<8;i+=2){
+                int j=(i+2)%8,k=(i+4)%8;
+                float cross=(dst[j]-dst[i])*(dst[k+1]-dst[j+1])-(dst[j+1]-dst[i+1])*(dst[k]-dst[j]);
+                if(cross<160000)return null;
+            }
+            Matrix matrix=new Matrix();
+            float[] src={0,0,1280,0,1280,720,0,720};
+            return matrix.setPolyToPoly(src,0,dst,0,4)?matrix:null;
+        }
+        void previewFrame(String frame,String model){
+            if(frameMatrix(frame)==null)return;
+            trialFrame=frame;
+            trialModel=model!=null&&model.matches("[0-9.,-]{1,340}")?model:"";
+            trialAngle=0;
+            trial=100;
+            panel(16);
+        }
+        Matrix pictureMatrix(){
+            if(mode==2||mode==7||mode==9||getWidth()==0||getHeight()==0)return null;
+            if(hardwareSeat&&mode!=16)return null;
+            Matrix matrix=frameMatrix(mode==16?trialFrame:savedFrame);
+            if(matrix==null)return null;
+            float scale=(mode==16?trial:savedFit)/100f;
+            matrix.preScale(scale,scale,640,360);
+            matrix.preScale(1280f/getWidth(),720f/getHeight());
+            matrix.postScale(getWidth()/1280f,getHeight()/720f);
+            return matrix;
+        }
+        int clampAngle(int value){return Math.max(-250,Math.min(250,value));}
+        int pictureAngle(){
+            if(mode==2||mode==7||mode==9)return 0;
+            return mode==16?trialAngle:(hardwareSeat?0:savedAngle);
+        }
+        float rotationLimit(int angle,float width,float height){
+            if(angle==0||width<=0||height<=0)return 1;
+            double radians=Math.toRadians(angle/10.0);
+            double cos=Math.cos(radians),sin=Math.abs(Math.sin(radians));
+            return (float)Math.min(width/(width*cos+height*sin),height/(height*cos+width*sin));
+        }
+        void rotatePicture(int angle,boolean save){
+            if(mode!=16){trial=savedFit;panel(16);}
+            trialFrame="";
+            trialAngle=clampAngle(angle);
+            fit(trial,save);
+        }
         int factoryZoom;
         int initialFit(){
             if(savedFit!=100)return savedFit;
@@ -474,18 +545,34 @@ public class Home extends Activity {
         float fitScale(){
             // Calibration frames must always cover the entire projector output.
             if(mode==2||mode==7||mode==9)return 1;
-            return (mode==16?trial:savedFit)/100f;
+            float size=(mode==16?trial:(hardwareSeat?100:savedFit))/100f;
+            return Math.min(size,rotationLimit(pictureAngle(),getWidth(),getHeight()));
         }
         void fit(int n,boolean save){
+            if(mode!=16){trialAngle=savedAngle;trialFrame=savedFrame;trialModel=savedModel;}
             trial=Math.max(85,Math.min(100,n));
             if(save){
                 savedFit=trial;
-                getPreferences(0).edit().putInt("smartFit",savedFit).apply();
+                savedAngle=trialAngle;
+                savedFrame=trialFrame; savedModel=savedFrame.isEmpty()?"":trialModel;
+                getPreferences(0).edit().putInt("smartFit",savedFit).putInt("pictureAngle",savedAngle).putString("seatFrame",savedFrame).putString("seatModel",savedModel).apply();
                 panel(0);
             }else if(mode==16)invalidate();else panel(16);
         }
         void fitView(Canvas c){
             grid(c);
+            if(!trialFrame.isEmpty()){
+                box(c,270,260,740,200,0xff161616);
+                text(c,"Seat alignment   ·   16:9",330,337,38,white,true);
+                text(c,"OK   Save for Aster      Back   Cancel",330,407,29,mint,true);
+                return;
+            }
+            if(trialAngle!=0){
+                box(c,286,258,708,204,0xff161616);
+                text(c,"Rotation   "+(trialAngle/10f)+"°    ·    Width   "+Math.round(fitScale()*100)+"%",331,337,37,white,true);
+                text(c,"↑ ↓   Rotate     OK   Save     Back   Cancel",331,409,26,mint,true);
+                return;
+            }
             box(c,254,217,772,286,0xff161616);
             text(c,"S M A R T F I T     /     P R E V I E W",306,273,24,mint,true);
             text(c,trial+"%",302,371,76,white,true);
@@ -495,8 +582,19 @@ public class Home extends Activity {
             text(c,"Menu   Play a local video at this size",306,490,23,0xffbbbbbb,false);
         }
         public boolean onTouchEvent(MotionEvent e){
-            float fx=(e.getX()-getWidth()/2f)/fitScale()+getWidth()/2f;
-            float fy=(e.getY()-getHeight()/2f)/fitScale()+getHeight()/2f;
+            float cx=getWidth()/2f,cy=getHeight()/2f;
+            float xOffset=(e.getX()-cx)/fitScale(),yOffset=(e.getY()-cy)/fitScale();
+            double radians=Math.toRadians(pictureAngle()/10.0);
+            float fx=cx+(float)(xOffset*Math.cos(radians)+yOffset*Math.sin(radians));
+            float fy=cy+(float)(yOffset*Math.cos(radians)-xOffset*Math.sin(radians));
+            Matrix matrix=pictureMatrix();
+            if(matrix!=null){
+                Matrix inverse=new Matrix();
+                if(!matrix.invert(inverse))return true;
+                float[] relative={e.getX(),e.getY()};
+                inverse.mapPoints(relative);
+                fx=relative[0];fy=relative[1];
+            }
             if(fx<0||fy<0||fx>=getWidth()||fy>=getHeight())return true;
             if(e.getAction()==1){
                 if(mode>=8){shell.tap((int)(fx*1280/getWidth()),(int)(fy*720/getHeight()));return true;}
@@ -540,8 +638,17 @@ public class Home extends Activity {
             }
         }
         int detailCell(float x,float y){
+            Matrix matrix=pictureMatrix();
+            if(matrix!=null){
+                float[] pt={x*getWidth()/1280f,y*getHeight()/720f};
+                matrix.mapPoints(pt);
+                return Math.max(0,Math.min(8,(int)(pt[1]*9/getHeight())))*16+Math.max(0,Math.min(15,(int)(pt[0]*16/getWidth())));
+            }
             float f=fitScale();
-            int col=(int)((640+(x-640)*f)/80),row=(int)((360+(y-360)*f)/80);
+            double radians=Math.toRadians(pictureAngle()/10.0);
+            double dx=(x-640)*f,dy=(y-360)*f;
+            int col=(int)((640+dx*Math.cos(radians)-dy*Math.sin(radians))/80);
+            int row=(int)((360+dx*Math.sin(radians)+dy*Math.cos(radians))/80);
             return Math.max(0,Math.min(8,row))*16+Math.max(0,Math.min(15,col));
         }
         void text(Canvas c,String s,int x,int y,int size,int color,boolean bold){
@@ -612,7 +719,12 @@ public class Home extends Activity {
         protected void onDraw(Canvas c){
             c.drawColor(Color.BLACK);
             c.save();
-            c.scale(fitScale(),fitScale(),getWidth()/2f,getHeight()/2f);
+            Matrix matrix=pictureMatrix();
+            if(matrix!=null)c.concat(matrix);
+            else{
+                c.rotate(pictureAngle()/10f,getWidth()/2f,getHeight()/2f);
+                c.scale(fitScale(),fitScale(),getWidth()/2f,getHeight()/2f);
+            }
             c.clipRect(0,0,getWidth(),getHeight());
             content(c);
             if(level>=0){

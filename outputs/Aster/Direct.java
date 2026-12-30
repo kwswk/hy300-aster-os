@@ -148,7 +148,7 @@ final class Direct extends Thread {
         }
         if(key.startsWith("cal:")&&key.matches("cal:[0-9A-Za-z:.,_-]{1,412}")){
             lastSeen=android.os.SystemClock.elapsedRealtime();
-            if(key.startsWith("cal:save:")||key.startsWith("cal:apply:")||key.startsWith("cal:restore:"))
+            if(key.startsWith("cal:system:")||key.startsWith("cal:save:")||key.startsWith("cal:apply:")||key.startsWith("cal:restore:"))
                 {String info=Bridge.query(h,key+";"+h.getPreferences(0).getString("detail",""));
                  if(info==null)reply(s,503,empty);else reply(s,200,info.getBytes("UTF-8"));return;}
             String info=Bridge.query(h,key);
@@ -157,6 +157,38 @@ final class Direct extends Thread {
         if(key.matches("detail:([0-9]{144})?")){
             h.runOnUiThread(new Runnable(){public void run(){if(!stopped)h.deck.profile(key.substring(7));}});
             reply(s,204,empty);return;
+        }
+        if(key.equals("frame:read")){
+            reply(s,200,h.getPreferences(0).getString("seatModel","").getBytes("US-ASCII"));return;
+        }
+        if(key.equals("frame:save")){
+            if(!h.front||h.deck.mode!=16||h.deck.trialFrame.isEmpty()){reply(s,409,empty);return;}
+            h.runOnUiThread(()->{
+                if(!stopped&&h.front&&h.deck.mode==16&&!h.deck.trialFrame.isEmpty())h.deck.fit(h.deck.trial,true);
+            });
+            reply(s,204,empty);
+            return;
+        }
+        if(key.startsWith("frame:preview:")){
+            String[] fieldsFrame=key.substring(14).split(":",2);
+            String coords=fieldsFrame[0],model=fieldsFrame.length==2?fieldsFrame[1]:"";
+            if(!h.front||h.movieOpen()||h.deck.frameMatrix(coords)==null){reply(s,409,empty);return;}
+            h.runOnUiThread(()->{if(!stopped&&h.front&&!h.movieOpen())h.deck.previewFrame(coords,model);});
+            reply(s,204,empty);
+            return;
+        }
+        if(key.equals("rotate:read")){
+            reply(s,200,Integer.toString(h.getPreferences(0).getInt("pictureAngle",0)).getBytes("US-ASCII"));
+            return;
+        }
+        if(key.matches("rotate:(preview|save):-?[0-9]{1,3}")){
+            int angle=Integer.parseInt(key.substring(key.lastIndexOf(':')+1));
+            if(Math.abs(angle)>250||!h.front||h.movieOpen()){reply(s,409,empty);return;}
+            h.runOnUiThread(()->{
+                if(!stopped&&h.front&&!h.movieOpen())h.deck.rotatePicture(angle,key.startsWith("rotate:save:"));
+            });
+            reply(s,204,empty);
+            return;
         }
         if(key.equals("fit:read")){
             reply(s,200,Integer.toString(h.getPreferences(0).getInt("smartFit",100)).getBytes("US-ASCII"));return;
