@@ -40,6 +40,13 @@ class T08Tests(TestCase):
             (root/'Home.java').write_text('new')
             self.assertNotEqual(old,inputs(root))
 
+    def test_feb_animation_budget(self):
+        with TemporaryDirectory() as td:
+            path = Path(td) / 'compact.zip'
+            generate(path, compact=True)
+            self.assertEqual(verify_boot_zip(path)['frames'], 84)
+            self.assertLess(path.stat().st_size, 128 * 4096)
+
     def test_bad_descriptor_and_frame(self):
         with TemporaryDirectory() as td:
             src=Path(td)/'good.zip'

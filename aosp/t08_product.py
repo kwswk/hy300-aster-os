@@ -19,6 +19,10 @@ from t08_extract import SHA, SIZE
 BASE = '991e120badc4d9bc6c960bc8513edaff1b80fdb1766f51b58b1204f78b7e2ae4'
 APP = Path(__file__).resolve().parents[1] / 'outputs' / 'Aster'
 FS_SIZE = 194417 * 4096
+FEB_BASE = 'd3eadf9a91f8ab2363b69650a4b9a3fc9fc507e43def085e61985bff1c5b01a0'
+FEB_OTA = '6191ad8f119a6e1c354c06aa5128c7ea412f6df2876b6a9700d2c83901c09942'
+# Product hash -> source hash, signed partition length, ext4 length
+PROFILES = {BASE: (SHA, SIZE, FS_SIZE), FEB_BASE: (FEB_OTA, 318386176, 76483 * 4096)}
 HOME = '/app/AsterHome'
 MEDIA = '/media/bootanimation.zip'
 FACTORY = '/app/SN_and_MAC'
@@ -110,12 +114,16 @@ def exclude_factory(dbg: DebugFS, fs: Path, wd: Path):
 
 def build(base: Path, dest: Path, exclude_factory_app: bool = False):
     require(not dest.exists() and not dest.is_symlink(), 'Choose a new output directory')
-    require(not base.is_symlink() and base.is_file() and base.stat().st_size == SIZE and digest(base) == BASE,
-            'Expected original April product_a')
+    require(not base.is_symlink() and base.is_file(), 'Expected a regular product image')
+    stock = digest(base)
+    require(stock in PROFILES, 'Unknown stock product image')
+    source, size, fs_size = PROFILES[stock]
+    require(base.stat().st_size == size, 'Unexpected partition size')
+    require(not exclude_factory_app or stock == BASE, 'Factory exclusion is April-only')
     with base.open('rb') as src:
         src.seek(-64, 2)
         magic, version, _minor, length = struct.unpack('>4sIIQ', src.read(20))
-        require((magic, version, length) == (b'AVBf', 1, FS_SIZE), 'Unexpected product layout')
+        require((magic, version, length) == (b'AVBf', 1, fs_size), 'Unexpected product layout')
 
     with TemporaryDirectory(dir=dest.parent) as td:
         wd = Path(td).resolve()
@@ -132,7 +140,7 @@ def build(base: Path, dest: Path, exclude_factory_app: bool = False):
             require(z.read('assets/direct.html') == (APP / 'assets/direct.html').read_bytes(), 'Rebuild Aster.apk first')
 
         boot_zip = wd / 'bootanimation.zip'
-        generate(boot_zip)
+        generate(boot_zip, compact=stock == FEB_BASE)
         boot_info = verify_boot_zip(boot_zip)
 
         if sys.platform == 'darwin':
@@ -149,11 +157,11 @@ def build(base: Path, dest: Path, exclude_factory_app: bool = False):
                     buf = src.read(min(length - dst.tell(), 1 << 20))
                     require(bool(buf), 'Short read from base image')
                     dst.write(buf)
-        _assert_private_regular(fs, FS_SIZE)
+        _assert_private_regular(fs, fs_size)
 
         subprocess.run(['e2fsck', '-fn', str(fs)], cwd=wd, check=True, capture_output=True, text=True)
         dbg = DebugFS(fs, cwd=wd, allow_write=True)
-        for parent in ('/app', '/app/kodi', '/media'):
+        for parent in ('/app', '/media') if stock == FEB_BASE else ('/app', '/app/kodi', '/media'):
             dbg.verify_node(parent, file_type='directory', mode='0755', uid=0, gid=0, label=SELINUX_LABEL)
 
         require('AsterHome' not in {e['name'] for e in dbg.ls('/app')}, 'AsterHome already exists')
@@ -192,8 +200,8 @@ def build(base: Path, dest: Path, exclude_factory_app: bool = False):
         report = subprocess.run(['e2fsck', '-fn', str(fs)], cwd=wd, check=True, capture_output=True, text=True).stdout
         info = {
             'status': 'Unsigned product filesystem only. Do not flash.',
-            'source_image_sha256': SHA,
-            'stock_product_sha256': BASE,
+            'source_image_sha256': source,
+            'stock_product_sha256': stock,
             'product_filesystem_sha256': digest(fs),
             'bytes': fs.stat().st_size,
             **factory_meta,

@@ -38,11 +38,14 @@ def frame(index):
                       fill=tuple(round(v*alpha) for v in (239,246,255)),width=5*scale,joint='curve')
     return im.resize((512,192),Image.Resampling.LANCZOS)
 
-def generate(path):
+def generate(path, *, compact=False):
     with ZipFile(path,'x') as z:
         z.writestr(ZipInfo('desc.txt'),b'512 192 24\np 1 0 part0\np 0 0 part1\n')
         for i in range(84):
             buf=BytesIO()
-            frame(i).save(buf,format='PNG')
+            image=frame(i)
+            if compact:
+                image=image.convert('RGB').quantize(colors=64, dither=Image.Dither.NONE)
+            image.save(buf,format='PNG')
             part,n=(0,i) if i<36 else (1,i-36)
             z.writestr(ZipInfo(f'part{part}/{n:04}.png'),buf.getvalue())

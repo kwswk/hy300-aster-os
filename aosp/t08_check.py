@@ -6,16 +6,17 @@ import json
 import subprocess
 
 from t08_debugfs import DebugFS, SELINUX_LABEL, digest, require, verify_aster_apk, verify_boot_zip
-from t08_extract import SHA
-from t08_product import BASE, FACTORY_APK, FACTORY_SHA, FS_SIZE, HOME, MEDIA
+from t08_product import BASE, FACTORY_APK, FACTORY_SHA, PROFILES, HOME, MEDIA
 
 
 def check(path: Path):
     data = json.loads((path / 'manifest.json').read_text())
     fs = path / 'product.pre-avb.ext4'
-    require(data['source_image_sha256'] == SHA and data['stock_product_sha256'] == BASE, 'Wrong base image')
+    stock = data['stock_product_sha256']
+    require(stock in PROFILES and data['source_image_sha256'] == PROFILES[stock][0], 'Wrong base image')
+    require(stock == BASE or not data.get('excluded_factory_utility'), 'Unexpected exclusion')
     require(not fs.is_symlink() and fs.is_file(), 'Filesystem image must be a regular file')
-    require(fs.stat().st_size == FS_SIZE and digest(fs) == data['product_filesystem_sha256'], 'Unexpected filesystem')
+    require(fs.stat().st_size == PROFILES[stock][2] and digest(fs) == data['product_filesystem_sha256'], 'Unexpected filesystem')
     subprocess.run(['e2fsck', '-fn', str(fs)], check=True, capture_output=True, text=True)
 
     dbg = DebugFS(fs, allow_write=False)

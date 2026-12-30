@@ -124,3 +124,45 @@ The generated manifest is a consistency record. It is not signed and cannot esta
 To inspect the other April partitions, pipe the same original RAR member into `aosp/t08_extract.py` with `--partition system_a` or `--partition vendor_a` and a fresh destination. Run `work/auditapps.py` on each extracted image separately. Use `python3 -B aosp/test_t08.py` to test the rejection paths without any vendor images.
 
 The April /system/etc/init/qw.rc and /vendor/etc/init/dbgserver.rc request root services in core and late_start. This alone does not establish malicious behavior or July runtime state. The read-only projection report queries both init states and the reported verified boot properties. Missing values remain unknown.
+
+## HY300 February 2025 engineering build
+
+This profile uses the 202407181544 → 202502201943 incremental OTA. It stays on Android 11, security patch 2022-02-05. The product filesystem retains the original apps and adds Aster Home as a regular HOME candidate. It uses a palette-based boot animation within the original filesystem size. The vendor may still select its own launcher or animation.
+
+Use Python 3.11+, Pillow, Android build tools, Java, e2fsprogs, Go, Rust, Git and liblzma (Homebrew xz on macOS). Start with a current signed outputs/Aster/Aster.apk and the exact July source images in work/feb named product.img, system.img, vendor.img, boot.img, vendor_boot.img, dtbo.img, vbmeta.img, vbmeta_system.img and vbmeta_vendor.img. The custom partition has no source dependency. Use fresh destination paths. The decoder builds payload-dumper-go with a local puffdiff helper for the vendor's PUFFDIFF operations.
+
+```sh
+set -eu
+ota=outputs/HY300-OTA/no_recovery_202407181544_202502201943_update.zip
+echo "6191ad8f119a6e1c354c06aa5128c7ea412f6df2876b6a9700d2c83901c09942  $ota" | shasum -a 256 -c -
+sh aosp/feb_decoder.sh work/decoder
+export PATH="$PWD/work/decoder/puff/target/release:$PATH"
+work/decoder/extract -old work/feb -o work/feb/new "$ota"
+out=outputs/Aster-T08-February
+python3 aosp/t08_product.py work/feb/new/product.img "$out"
+python3 aosp/t08_check.py "$out"
+python3 aosp/feb_bundle.py "$ota" work/feb/new "$out" "$out-engineering.zip"
+```
+
+Keep the resulting archive local. The bundle verifies all ten stock target hashes and checks the archived bytes again. Stock verification metadata cannot authenticate the replacement product. The archive is neither an OTA nor a full flash image. OEM signing, parent metadata, device packaging and hardware testing remain required.
+
+### Offline development signature
+
+A separate lab build signs a new top-level vbmeta using your own development key. It retains both stock child chains and the stock partition sizes. It does not change the projector's trust configuration. The locked projector will reject the lab key. These images are for offline validation only.
+
+After the previous steps, use the pinned [AOSP avbtool](https://android.googlesource.com/platform/external/avb/+/refs/tags/android-14.0.0_r1/avbtool.py) and the local FEC adapter. The adapter supports only the February product geometry. Keep the private key outside the output and source control. The example creates a fresh key directory once.
+
+```sh
+set -eu
+umask 077
+mkdir work/lab-keys
+openssl genrsa -out work/lab-keys/development.pem 2048
+curl -fsSL 'https://android.googlesource.com/platform/external/avb/+/refs/tags/android-14.0.0_r1/avbtool.py?format=TEXT' -o work/avbtool.b64
+python3 -m base64 -d work/avbtool.b64 > work/avbtool.py
+sh aosp/feb_fec.sh work/decoder
+export PATH="$PWD/work/decoder:$PATH"
+python3 aosp/feb_dev.py work/avbtool.py work/feb/new outputs/Aster-T08-February work/lab-keys/development.pem outputs/Aster-February-dev
+(cd outputs/Aster-February-dev && shasum -a 256 -c SHA256SUMS)
+```
+
+The development directory contains ten partition images, the public key, a warning and checksums. Only product and top-level vbmeta differ from the stock reference. No user partition, OEM key, factory flash container or installation scripts are included.
