@@ -14,7 +14,7 @@ import java.util.*;
 final class Shell {
     final Home h;
     final Home.Deck d;
-    final int ink=0xff0a1221,cyan=0xff8df4dc,white=0xfff5f9ff,dim=0xffb7c8df;
+    final int ink=0xff000000,cyan=0xff8df4dc,white=0xfffafafa,dim=0xffbbbbbb;
     final String[] edge={"Top wider","Bottom wider","Left taller","Right taller"};
     static final int[][] pair={{0,2},{4,6},{1,7},{3,5}};
     String title="",headline="",hint="",status="",info="",warning="";
@@ -304,11 +304,11 @@ final class Shell {
         int page=d.mode==8?6:5,start=d.pos/page*page;
         for(int i=start;i<Math.min(items.length,start+page);i++){
             int y=142+(i-start)*(d.mode==8?74:84);boolean active=i==d.pos;
-            d.box(c,72,y,472,d.mode==8?65:72,active?cyan:0xff192940);
+            d.box(c,72,y,472,d.mode==8?65:72,active?cyan:0xff202020);
             label(c,items[i],96,y+46,26,active?ink:white,405);
             d.text(c,"›",503,y+47,29,active?ink:dim,true);
         }
-        d.box(c,586,142,622,408,0xff111f35);
+        d.box(c,586,142,622,408,0xff161616);
         String head=confirm?(d.mode==13?"Sleep now?":d.mode==15?"Restore position?":"Toggle recovery?"):headline;
         label(c,head,622,220,41,white,548);
         label(c,confirm?"OK to confirm   ·   Back to cancel":hint,622,267,24,cyan,550);
@@ -336,11 +336,11 @@ final class Shell {
         float zoom=1;
         for(int i=0;i<8;i++)zoom=Math.max(zoom,Math.abs(pts[i]/(i%2==0?640:360)-1));
         c.scale(1/zoom,1/zoom,640,360);c.concat(m);d.grid(c);c.restore();
-        d.box(c,300,70,680,580,0xff0a1425);
+        d.box(c,300,70,680,580,0xff161616);
         d.text(c,"F I N E - T U N E    /    BY EYE",465,119,23,cyan,true);
         for(int i=0;i<items.length;i++){
             int y=146+i*61;boolean on=d.pos==i;
-            d.box(c,462,y,356,53,on?cyan:0xff20334f);
+            d.box(c,462,y,356,53,on?cyan:0xff292929);
             String text=i==5&&confirm?"OK again to apply":i==5&&base==null?(status.startsWith("Reading")?"Connecting…":"Retry connection"):items[i];
             d.text(c,text,481,y+35,23,on?ink:white,true);
             if(i<=4){int amount=i==4?size:v[pair[i][0]];

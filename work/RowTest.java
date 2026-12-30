@@ -60,6 +60,15 @@ public class RowTest{
     assertEquals(12,d.pos);d.moveHome(22);assertEquals(12,d.pos);
     d.onKeyDown(82,new KeyEvent(0,82));assertEquals(4,d.editing);
  }
+ @Test public void blackBackground(){
+  Home.Deck d=h.deck;d.savedFit=100;
+  Bitmap b=Bitmap.createBitmap(1280,720,Bitmap.Config.ARGB_8888);
+  for(int mode:new int[]{0,3,8}){
+   d.panel(mode);d.draw(new Canvas(b));
+   assertEquals(Color.BLACK,b.getPixel(12,12));
+   assertEquals(Color.BLACK,b.getPixel(1250,166));
+  }
+ }
  @Test public void scaledDetail(){
   Home.Deck d=h.deck;d.savedFit=85;d.panel(0);
   assertEquals(1,d.detailCell(0,0));assertEquals(142,d.detailCell(1279,719));
