@@ -13,6 +13,8 @@ def check(path):
     require(data['source_image_sha256']==SHA and data['stock_product_sha256']==BASE,'Wrong base')
     require(fs.stat().st_size==FS_SIZE and digest(fs)==data['product_filesystem_sha256'],'Unexpected filesystem')
     subprocess.run(['e2fsck','-fn',fs],check=True)
+    apps=subprocess.check_output(['debugfs','-R','ls -p /app',fs],text=True)
+    require('/AsterHome/' in apps and '/SN_and_MAC/' not in apps,'Unexpected factory utility')
     with TemporaryDirectory() as td:
         for name in [HOME+'/AsterHome.apk',MEDIA]:
             f=Path(td)/Path(name).name

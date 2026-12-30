@@ -18,6 +18,21 @@ FS_SIZE = 194417 * 4096
 HOME = '/app/AsterHome'
 MEDIA = '/media/bootanimation.zip'
 
+FACTORY = '/app/SN_and_MAC'
+FACTORY_SHA = 'be133f82e2dbf81bff1062acb38899fcaa99d789b3a29a4f3d41a806f3db1591'
+
+def exclude_factory(dbg,wd):
+    # Exact April factory identifier utility. Package reports on other models
+    # do not establish that this version contains a proxy.
+    dbg('dump '+FACTORY+'/SN_and_MAC.apk factory.apk')
+    require(digest(wd/'factory.apk')==FACTORY_SHA,'Unexpected factory utility')
+    for rel in ('oat/arm/SN_and_MAC.odex','oat/arm/SN_and_MAC.vdex','SN_and_MAC.apk'):
+        dbg('rm '+FACTORY+'/'+rel,True)
+    for rel in ('/oat/arm','/oat',''):
+        dbg('rmdir '+FACTORY+rel,True)
+    apps=dbg('ls -p /app')
+    require('/kodi/' in apps and '/SN_and_MAC/' not in apps,'Factory exclusion failed')
+
 def digest(path):
     sha = hashlib.sha256()
     with path.open('rb') as src:
@@ -67,6 +82,7 @@ def build(base, dest):
         files = {HOME+'/AsterHome.apk':apk, MEDIA:wd/'bootanimation.zip'}
         require('AsterHome' not in dbg('ls /app') and 'bootanimation.zip' not in dbg('ls /media'),
                 'Product path already exists')
+        exclude_factory(dbg,wd)
         dbg('mkdir '+HOME,True)
         for path in [HOME,*files]:
             if path in files:
@@ -88,6 +104,7 @@ def build(base, dest):
         info={'status':'Unsigned product filesystem only. Do not flash.',
               'source_image_sha256':SHA,'stock_product_sha256':BASE,
               'product_filesystem_sha256':digest(fs),'bytes':fs.stat().st_size,
+              'excluded_factory_utility':{'com.hotack.writesn':FACTORY_SHA},
               'installed':{p:digest(f) for p,f in files.items()},
               'filesystem_check':report.strip().splitlines()[-1],
               'pending':['OEM-authorized AVB signing and parent metadata','super and vendor packaging','hardware validation']}

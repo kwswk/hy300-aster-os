@@ -99,3 +99,9 @@ python3 -B aosp/t08_check.py outputs/Aster-T08-Lab
 Keep the resulting vendor files private. The manifest records the local input and output digests. The checks verify filesystem consistency, APK signature and package, and the boot ZIP. They cannot verify bootability or live hardware. Before any release, validate board and panel compatibility, use a trusted vendor signing and packaging process and establish a recovery path for the installed build.
 
 The April image carries the stock product hashtree descriptor directly in signed top-level vbmeta.fex. Its 240 bytes matched the descriptor in the original product footer metadata. A signed APK alone cannot update that binding.
+
+### April privacy build
+
+The builder now excludes the exact April SN_and_MAC utility (com.hotack.writesn) and both compiled artifacts. The utility requests Internet and boot permissions. Its package name appears in [community reports](https://github.com/micha102/hy300pro-debloat), but the April APK did not establish proxy activity. The omission is precautionary. The factory test application refers to it, so its identifier provisioning function may be unavailable. Ordinary projection and device setup still require hardware tests.
+
+The offline review compared 106 stock APKs (86 system, 19 product including overlays, one vendor overlay) against the four package names and SHA-256 values in [the HY300 Pro+ report](https://github.com/zane-programs/reversing-with-claude-code/blob/master/projector-malware/FINDINGS.md). None matched. The OTA updater is a separate component and remains present. Static checks cannot exclude repackaged code, native services, runtime downloads or differences in the July installation. The previous lab artifact predates this exclusion. Use a fresh output folder such as outputs/Aster-T08-Privacy.
