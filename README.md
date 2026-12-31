@@ -1,4 +1,4 @@
-# Aster OS 6.1
+# Aster OS 6.8
 
 Android launcher, paired phone remote and Mac companion for the HY300 H713 T08 projector. Includes five synced favorites, SmartFit, camera-assisted alignment, picture controls and live input. Runs on the existing Android firmware.
 
@@ -21,9 +21,14 @@ This project targets one projector at 192.168.1.212. Review the address in the P
 ## Offline checks
 
 ```sh
+python3 -B work/test_projection.py
 python3 -B work/v6test.py
 python3 -B work/mock-install.py
 node work/check-trim.cjs
 ```
 
-The phone test uses Playwright with Chromium and simulated responses. Run it with node work/v61phone.cjs. The Android tests in work/rowtest.sh depend on a local Robolectric cache and Android 11 instrumented SDK in work/robosdk. Generated builds, caches, session data and calibration backups are excluded. Physical picture controls and input acceleration still require testing on the target device.
+The phone test uses Playwright with Chromium and simulated responses. Run `node work/v61phone.cjs`. For SmartFit, run `bash work/rowtest.sh` to generate the chart and then `node work/test-fit.cjs` with Playwright installed. Set CHROMIUM_PATH for a custom Chromium executable. The Android tests in work/rowtest.sh depend on a local Robolectric cache and Android 11 instrumented SDK in work/robosdk. Generated builds, caches, session data and calibration backups are excluded. Physical picture controls and input acceleration still require testing on the target device.
+
+## AOSP integration
+
+See the [optional Aster Home product module](aosp/README.md) for source staging and hardware prerequisites.

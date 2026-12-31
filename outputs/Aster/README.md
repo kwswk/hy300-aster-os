@@ -1,4 +1,4 @@
-# Aster OS 6.1 for the HY300 T08
+# Aster OS 6.8 for the HY300 T08
 
 ## Install on this Mac
 
@@ -6,7 +6,15 @@ Keep the Aster folder and its sibling work directory in their original project. 
 
 Aster OS is a launcher and control interface over the existing Android firmware. Android handles joining networks, pairing Bluetooth devices, input method consent, some volume and power overlays, and the boot sequence. The original settings and launcher are retained.
 
-## Phone controls in 6.1
+## Seat offset
+
+After saving a ceiling seam calibration, open Alignment → Adjust. The slider blends the wall normal at 0% with the sightline through the chart centre at 100%. Aster normalizes the blended direction and uses gravity to construct perpendicular horizontal and vertical axes. The percentage controls correction strength, not a physical distance. Horizontal and vertical offsets move the centre in 1280 × 720 projector pixels. Aster fits the largest 16:9 rectangle with a ten-pixel margin and maps the result back to the panel.
+
+Reset returns the sliders to the last saved values. In Home-only mode Save for Aster stores the geometry on the projector. On this calibrated T08, **Apply to all apps** maps the seat frame through the saved factory geometry in **Before all apps**. Aster drives the manual menu and verifies all eight offsets. Keep the projector still and avoid the remote until the grid returns. The hardware correction applies to Android apps. Aster skips its own saved transform while this profile is active. HDMI and protected playback need separate checks. Select **Before all apps** under Saved positions to restore the previous offsets and Home transform.
+
+This mode depends on the paired Mac helper and its calibrated profile pair. With no matching profiles, release previews the Home-only correction. Recalibrate after moving the projector or changing factory geometry.
+
+## Phone controls in 6.8
 
 These additions need the paired Mac helper. Tested with simulated responses only. Use a trusted private network. The remote uses plain HTTP. Keep passwords and codes out of both typing modes.
 
@@ -18,7 +26,9 @@ Design references include [FastProjector](https://github.com/shaaz1000/fastproje
 
 ## SmartFit for a smaller room
 
-Choose **Alignment → SmartFit**, or refresh the phone remote and open **Calibrate → SmartFit** with Aster in front. The first preview is 90% of the current width and height. Left and Right adjust the preview from 85% to 100%. OK saves the size for Aster. Back cancels. Select 100% and save to reset. The full-size measurement grid, calibration chart and manual edge preview remain unscaled so that measurements are consistent. SmartFit is separate from the saved corner profiles.
+Choose **Alignment → SmartFit**, or refresh the phone remote and open **Calibrate → SmartFit** with Aster in front. When the saved Aster scale is 100%, the preview aims for about 90% combined width if the factory zoom is available. For example, 90% factory zoom and 100% Aster scale give an estimated 90% width. Aster cannot enlarge the picture beyond the factory setting. With unknown zoom the default preview uses 90% of the current picture. Left and Right adjust the preview from 85% to 100%. OK saves the size for Aster. Back cancels. Select 100% and save to reset. The full-size measurement grid, calibration chart and manual edge preview remain unscaled so that measurements are consistent. SmartFit is separate from saved corner profiles. Text sharpening follows the scaled position within Aster. This cannot refocus a lens or change other apps.
+
+New positions include any reported factory zoom, aspect, projection mode, automatic keystone state and firmware ID. Restore stops if a recorded value changes or becomes unavailable. Return to the original settings or make a new profile. Legacy profiles lack these checks. Keep the Mac helper up to date alongside the APK and refresh the phone page after updating.
 
 Press Menu on the SmartFit preview or tap **Play a local video at this size**. Choose a file in the projector's Android file picker. Playback depends on a compatible picker and decoder. Up and Down resize this playback session. OK toggles pause, Left and Right seek ten seconds and Back closes. Videos retain their aspect ratio. Black margins and digital resizing can reduce usable resolution. Compare actual fine details from the same seat.
 
@@ -52,10 +62,10 @@ These remotes use local HTTP. Keep the PIN and network private. Phone.png is the
 ## Calibrate from your phone
 
 1. Keep the Mac logged in and awake. Open Aster Home once after an update, refresh the phone remote and choose **Calibrate · 邊位修正**. Full remote should appear. If the address changes, use the QR shown on the projector. The legacy Mac-only remote has no camera controls.
-2. Wait until the sensor says Stable. The X and Y readings are relative to the accelerometer mount. They detect tilt changes, including some bumps, while the panel is open. A match is a suggestion. The same tilt can occur at a different distance or direction.
-3. Save a named profile before repositioning. **Show chart** displays a cyan frame and 144 targets. From your normal seat, hold the phone level in landscape at 1×. Include all four corners, with a small margin. Face the wall as squarely as you can. Avoid overexposure, motion and shadows.
+2. In **Adjust**, expand **Projector sensor** and wait for Stable. The X and Y readings are relative to the accelerometer mount. They detect tilt changes, including some bumps, while the panel is open. A match is a suggestion. The same tilt can occur at a different distance or direction.
+3. In **Saved**, save a named profile before repositioning. If all-app correction is active, restore **Before all apps** to start a new scan. In **Scan**, **Show chart** displays a cyan frame and 144 targets. From your normal seat, hold the phone upright at 1× for ceiling alignment. Include all four corners, with a small margin. Face the wall as squarely as you can. Avoid overexposure, motion and shadows.
 4. Tap **Take photo** or **Choose photo** and use a current shot of this chart. The browser analyses the image locally. On iOS the system camera opens for a still capture. There is no continuous camera permission or image upload. Use JPEG if your browser cannot decode the chosen file.
-5. Check the four dots and drag them to the outside corners if needed. The dashed rectangle shows the target. This estimates a 16:9 shape from your camera viewpoint. It cannot independently recover the true wall plane. A tilted camera, ultrawide lens or distorted photo can bias the result.
+5. Check the four dots and drag them to the outside corners if needed. For **Mark ceiling seam**, use an original upright portrait 4:3 iPhone JPEG from the 1× rear camera with sensor metadata. Tap two widely separated points along the horizontal ceiling seam on the projection wall. This assumes a vertical wall. **Photo level** uses the phone roll when available, otherwise the photo edges. Choose this for a level phone or **Keep angle** to preserve the direction of the centre line at your chosen rotation. The dashed outline shows the Aster Home target. **Square from seat** previews it. Use the raw chart photographed at eye level from your usual seat. Press OK to save or Back to cancel. For a sloping frame, choose **Preview rotation** if the phone was level. Use **Rotate picture** to adjust the angle by eye. **Save for Aster** stores the angle and size. Aster reduces the width to keep the corners visible. The calibration chart and test grid stay full size for measuring the projector. Other apps and HDMI use the projector settings. The dashed rectangle shows the target. If the corners are at their limits, adjust the projector and take a fresh photo. This estimates a 16:9 shape from your camera viewpoint. It cannot independently recover the true wall plane. A tilted camera, ultrawide lens or distorted photo can bias the result.
 6. **Apply one pass** asks for confirmation. Each axis changes by at most 28 units per camera pass. Leave Auto off and let the Mac drive the factory corner panel. If automatic entry fails, open Projection → Keystone Correction → Manual Down Keystonecorrection and retry. The helper reads the selected corner and checks each group of moves. A stop can leave intermediate values. Use **Undo** or **Before phone calibration** to recover. An interrupted correction should be inspected before another pass.
 7. Tap **Test grid** and check the white outer border and circle from your seat. **Offsets verified** means the firmware retained the requested settings. A square-looking photo alone cannot confirm the shape on the wall.
 8. The detail map uses local contrast transitions on the tilted bars. Grey is unreadable. Use the focus wheel and retake the same view to compare edge and centre scores. **Enhance text** applies a bounded stroke and alpha sharpening to smaller Aster labels using nearby measured detail. **Original text** resets it. Adjust focus first, then rescan and save your preferred result. This does not filter HDMI, Android system menus or other apps.

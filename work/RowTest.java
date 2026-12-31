@@ -60,6 +60,29 @@ public class RowTest{
     assertEquals(12,d.pos);d.moveHome(22);assertEquals(12,d.pos);
     d.onKeyDown(82,new KeyEvent(0,82));assertEquals(4,d.editing);
  }
+ @Test public void blackBackground(){
+  Home.Deck d=h.deck;d.savedFit=100;
+  Bitmap b=Bitmap.createBitmap(1280,720,Bitmap.Config.ARGB_8888);
+  for(int mode:new int[]{0,3,8}){
+   d.panel(mode);d.draw(new Canvas(b));
+   assertEquals(Color.BLACK,b.getPixel(12,12));
+   assertEquals(Color.BLACK,b.getPixel(1250,166));
+  }
+ }
+ @Test public void scaledDetail(){
+  Home.Deck d=h.deck;d.savedFit=85;d.panel(0);
+  assertEquals(1,d.detailCell(0,0));assertEquals(142,d.detailCell(1279,719));
+  d.panel(7);assertEquals(0,d.detailCell(0,0));assertEquals(143,d.detailCell(1279,719));
+ }
+ @Test public void combinedSize()throws Exception{
+  Home.Deck d=h.deck;d.savedFit=100;
+  d.factoryZoom=90;assertEquals(100,d.initialFit());
+  d.factoryZoom=95;assertEquals(95,d.initialFit());
+  d.factoryZoom=80;assertEquals(100,d.initialFit());
+  d.factoryZoom=100;assertEquals(90,d.initialFit());
+  d.factoryZoom=90;d.fit(d.initialFit(),false);snap(d,"combined-size");
+  assertTrue(pins(new Direct(h),"fit:read",h.getPreferences(0).getString("proToken","")).endsWith("100"));
+ }
  @Test public void sizing()throws Exception{
   Home.Deck d=h.deck;d.panel(8);d.pos=1;d.select();assertEquals(16,d.mode);assertEquals(90,d.trial);
   for(int n:new int[]{85,90,95,100}){
@@ -76,7 +99,7 @@ public class RowTest{
   d.fit(100,true);assertEquals(1f,d.fitScale(),0f);
  }
  @Test public void panels()throws Exception{
-    for(int i:new int[]{0,3,4,6,8,9,10,11,12,13,14,15}){h.deck.panel(i);snap(h.deck,"os-"+i);}
+    for(int i:new int[]{0,3,4,6,7,8,9,10,11,12,13,14,15}){h.deck.panel(i);snap(h.deck,"os-"+i);}
     h.deck.panel(0);h.deck.pos=4;h.deck.select();assertEquals(8,h.deck.mode);
     h.deck.select();assertEquals(9,h.deck.mode);
     Shell s=h.shell;s.base=new int[]{30,114,85,165,3,152,9,57};s.change(1);snap(h.deck,"os-preview");
@@ -105,5 +128,31 @@ public class RowTest{
    });
    assertTrue(out.toString(),out.toString().contains("204"));assertTrue(d.connected());
   }
+ }
+
+ @Test public void emulatorProduct() throws Exception {
+   Home.Deck d=h.new Deck(true);h.deck=d;h.shell=new Shell(h);
+   d.layout(0,0,1280,720);d.loadFav();d.panel(0);
+   assertEquals("Movies",d.names[0]);
+   for(String id:d.fav)assertEquals("",id);
+   snap(d,"aster-lab-home");
+   Direct remote=new Direct(h);
+   assertEquals("127.0.0.1",remote.local().getHostAddress());
+   remote.address="127.0.0.1:8788";
+   h.front=false;
+   assertTrue(pins(remote,"status",remote.token).endsWith("Lab background"));
+   assertTrue(pins(remote,"up",remote.token).contains("412 Response"));
+   assertTrue(pins(remote,"home",remote.token).contains("204 Response"));
+   assertEquals(Home.class.getName(),Shadows.shadowOf(h).getNextStartedActivity().getComponent().getClassName());
+   assertTrue(pins(remote,"plus",remote.token).contains("204 Response"));
+   h.front=true;
+   assertTrue(pins(remote,"status",remote.token).endsWith("Aster Lab"));
+   assertTrue(pins(remote,"up","wrong").contains("403 Response"));
+   d.select();assertEquals(0,d.editing);assertFalse(d.apps.contains("yt"));
+   d.panel(8);assertEquals(3,h.shell.items.length);d.select();assertEquals(16,d.mode);
+   d.panel(8);d.pos=1;d.select();assertEquals(2,d.mode);d.select();assertEquals(8,d.mode);
+   d.panel(14);assertEquals("Manage apps",h.shell.items[2]);snap(d,"aster-lab-system");
+   d.panel(3);d.pos=9;d.select();
+   assertEquals(android.provider.Settings.ACTION_HOME_SETTINGS,Shadows.shadowOf(h).getNextStartedActivity().getAction());
  }
 }

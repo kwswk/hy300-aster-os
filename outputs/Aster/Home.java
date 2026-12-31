@@ -56,7 +56,7 @@ public class Home extends Activity {
     public void onTrimMemory(int level){
         super.onTrimMemory(level);
         if(deck!=null&&level>=TRIM_MEMORY_UI_HIDDEN){
-            deck.sky=null;deck.letters.evictAll();
+            deck.letters.evictAll();
             if(!front&&deck.mode!=1){deck.icons.clear();deck.apps.clear();deck.labels.clear();}
         }
     }
@@ -73,7 +73,7 @@ public class Home extends Activity {
         super.onCreate(b);
         deck=new Deck();shell=new Shell(this);
         setContentView(deck);deck.loadFav();handle(getIntent());
-        if(getPreferences(0).getBoolean("remote",true))enableRemote();
+        if(getPreferences(0).getBoolean("remote",!deck.lab))enableRemote();
         tone(getPreferences(0).getInt("sound",0));
         getWindow().addOnFrameMetricsAvailableListener(new Window.OnFrameMetricsAvailableListener(){
             public void onFrameMetricsAvailable(Window w,FrameMetrics m,int skipped){
@@ -85,7 +85,7 @@ public class Home extends Activity {
         super.onWindowFocusChanged(focus);
         if(focus) getWindow().getDecorView().setSystemUiVisibility(5894);
     }
-    protected void onResume(){super.onResume();front=true;if(movie!=null&&filmResume)movie.start();shell.refresh();deck.loadFav();if(getPreferences(0).getBoolean("remote",true))enableRemote();deck.invalidate();if(deck.mode==1)deck.refresh();}
+    protected void onResume(){super.onResume();front=true;if(movie!=null&&filmResume)movie.start();shell.refresh();deck.loadFav();if(getPreferences(0).getBoolean("remote",!deck.lab))enableRemote();deck.invalidate();if(deck.mode==1)deck.refresh();}
     protected void onNewIntent(Intent i){super.onNewIntent(i);closeMovie();if(direct!=null)direct.h=this;deck.mode=initial(i);deck.pos=deck.mode==0?8:0;deck.editing=-1;shell.refresh();deck.invalidate();handle(i);}
     int level=-1,maxVolume;
     public boolean onKeyDown(int key,KeyEvent event){
@@ -101,6 +101,17 @@ public class Home extends Activity {
     }
     AlertDialog typing;
     void handle(Intent i){
+        if(i.hasExtra("hardwareSeat")){
+            deck.hardwareSeat=i.getBooleanExtra("hardwareSeat",false);
+            getPreferences(0).edit().putBoolean("hardwareSeat",deck.hardwareSeat).apply();
+            i.removeExtra("hardwareSeat");
+            deck.invalidate();
+        }
+        String frame=i.getStringExtra("previewFrame");
+        if(frame!=null){
+            i.removeExtra("previewFrame");
+            deck.previewFrame(frame,i.getStringExtra("seatModel"));
+        }
         String tuning=i.getStringExtra("tune");
         if(tuning!=null&&(tuning.equals("off")||tuning.matches("[0-9]{144}"))){
             deck.profile(tuning.equals("off")?"":tuning);i.removeExtra("tune");
@@ -188,8 +199,22 @@ public class Home extends Activity {
         String proj="com.htc.htcsettings/com.htc.activity.ProjectionActivity";
         ArrayList<String> apps=new ArrayList<>(),labels=new ArrayList<>();
         ArrayList<Drawable> icons=new ArrayList<>();
-        int white=0xfffafbff,mint=0xff8df4dc;
-        Deck(){super(Home.this);setFocusableInTouchMode(true);requestFocus();}
+        int white=0xfffafafa,mint=0xff8df4dc;
+        final boolean lab;
+        Deck(){this("aster_x86_64".equals(Build.PRODUCT));}
+        Deck(boolean emulator){
+            super(Home.this);
+            lab=emulator;
+            if(lab){
+                Arrays.fill(defaults,"");
+                sym[0]="▶";names[0]="Movies";titles[0]="Local movies";sub[0]="Choose a video from Android storage";
+                names[1]="Display";titles[1]="Display settings";sub[1]="Adjust the Android display";
+                names[2]="Storage";titles[2]="Device storage";sub[2]="Review storage and free space";
+                sub[4]="Preview SmartFit and inspect test patterns";
+                tools[6]="Display";tools[9]="Default Home";tools[10]="Manage apps";tools[11]="Settings";
+            }
+            setFocusableInTouchMode(true);requestFocus();
+        }
         final String yt="com.google.android.youtube.tv";
         final String[] defaults={yt,"com.android.vending","com.weenas.castbay","com.softwinner.TvdFileManager",""};
         String[] fav=new String[5],caption=new String[5];
@@ -280,9 +305,16 @@ public class Home extends Activity {
             for(int n=0;n<5;n++){
                 int x=70+n*231,y=346;
                 boolean on=pos==8+n;
-                int fg=on?0xff091b29:white;
+                int fg=on?0xff000000:white;
+                boolean vacant=fav[n].isEmpty();
                 if(on)box(c,x-4,y-4,222,131,white);
-                box(c,x,y,214,123,on?mint:0xff1e304b);
+                if(vacant&&!on){
+                    box(c,x,y,214,123,0xff202020);
+                    p.setColor(0xffbbbbbb);p.setStrokeWidth(4);
+                    c.drawLine(x+90,y+61,x+124,y+61,p);c.drawLine(x+107,y+44,x+107,y+78,p);
+                    continue;
+                }
+                box(c,x,y,214,123,on?mint:0xff202020);
                 if(badges[n]!=null){
                     Drawable icon=badges[n];icon.setBounds(x+75,y+11,x+139,y+75);icon.draw(c);
                 }else if(yt.equals(fav[n])){
@@ -325,13 +357,19 @@ public class Home extends Activity {
                     apps.add(id);labels.add(r.loadLabel(pm).toString());icons.add(r.loadIcon(pm));
                 }
             if(editing>=0&&!fav[editing].isEmpty()){apps.add(0,"clear");labels.add(0,"Remove pin");icons.add(0,getDrawable(android.R.drawable.ic_menu_delete));}
-            if(editing>=0&&launchFor(yt)==null){apps.add("yt");labels.add("YouTube · Store");icons.add(getPackageManager().getDefaultActivityIcon());}
+            if(!lab&&editing>=0&&launchFor(yt)==null){apps.add("yt");labels.add("YouTube · Store");icons.add(getPackageManager().getDefaultActivityIcon());}
             if(mode==1)pos=Math.max(0,Math.min(pos,apps.size()-1));
             invalidate();
         }
         void start(String id){
+            if(lab){
+                if(id.equals(targets[0])){pickMovie();return;}
+                if(id.equals(targets[1])||id.equals(proj)){shell.launch(android.provider.Settings.ACTION_DISPLAY_SETTINGS);return;}
+                if(id.equals(targets[2])){shell.launch(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS);return;}
+                if(id.equals(targets[5])){shell.launch(android.provider.Settings.ACTION_SETTINGS);return;}
+            }
             try{startActivity(new Intent(Intent.ACTION_MAIN).setComponent(ComponentName.unflattenFromString(id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));}
-            catch(Exception e){Toast.makeText(getContext(),"Unavailable on this projector",0).show();}
+            catch(Exception e){Toast.makeText(getContext(),lab?"Unavailable in Aster Lab":"Unavailable on this projector",0).show();}
         }
         String[] tools={"Wi-Fi","Bluetooth","Projection","Audio","Phone","Performance","Miracast","Keyboard","System","Original home","Play Store","Power"};
         String[] audio={"Original","Dialogue","Cinema","Music","Night"};
@@ -347,6 +385,12 @@ public class Home extends Activity {
                 invalidate();return;
             }
             if(mode==6){invalidate();return;}
+            if(lab){
+                if(pos==6){shell.launch(android.provider.Settings.ACTION_DISPLAY_SETTINGS);return;}
+                if(pos==9){shell.launch(android.provider.Settings.ACTION_HOME_SETTINGS);return;}
+                if(pos==10){shell.launch(android.provider.Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);return;}
+                if(pos==11){shell.launch(android.provider.Settings.ACTION_SETTINGS);return;}
+            }
             switch(pos){
                 case 0:panel(10);break;
                 case 1:panel(11);break;
@@ -363,29 +407,29 @@ public class Home extends Activity {
             }
         }
         void drawPanel(Canvas c){
-            c.drawColor(0xff0a1120);
+            c.drawColor(0xff000000);
             text(c,"✦  A S T E R     /     "+new String[]{"Control center","Audio","Phone remote","Performance"}[mode-3],74,84,34,mint,true);
             if(mode<=4){
                 String[] rows=mode==3?tools:audio;
                 for(int i=0;i<rows.length;i++){
                     int x=70+i%4*288,y=155+i/4*135;
-                    box(c,x,y,270,116,i==pos?mint:0xff233753);
-                    text(c,rows[i],x+24,y+68,27,i==pos?0xff091b29:white,true);
+                    box(c,x,y,270,116,i==pos?mint:0xff292929);
+                    text(c,rows[i],x+24,y+68,27,i==pos?0xff000000:white,true);
                 }
                 if(mode==4){
                     text(c,"Selected   ·   "+sound,74,500,28,mint,true);
                     text(c,notes[pos],74,550,25,white,false);
-                    text(c,"Applies to supported Android output. HDMI may bypass effects.",74,596,22,0xffbdcadc,false);
+                    text(c,"Applies to supported Android output. HDMI may bypass effects.",74,596,22,0xffcecece,false);
                 }else text(c,"Audio   ·   "+sound+"           Phone   ·   "+(direct==null?"Off":"On"),74,600,25,mint,false);
             }else if(mode==5){
-                text(c,direct==null?"Direct remote is off":"Open on your phone over the same Wi-Fi",74,184,32,white,true);
+                text(c,direct==null?"Remote is off":lab?"Open on your computer after forwarding port 8788":"Open on your phone over the same Wi-Fi",74,184,32,white,true);
                 if(direct!=null){
                     text(c,"http://"+direct.address,74,270,48,mint,true);
                     text(c,"Pairing code    "+direct.pin,74,362,46,white,true);
                     if(direct.qr!=null)c.drawBitmap(direct.qr,980,172,null);
                     text(c,direct.connected()?(direct.bridge?"Connected   /   Full remote":"Connected   /   Aster"):"Ready to pair",780,90,23,mint,true);
-                    text(c,"Use the same remote in other apps while the Mac helper is online.",74,442,26,white,false);
-                    text(c,"Use on trusted Wi-Fi only. Turning off clears the code.",74,490,24,white,false);
+                    text(c,lab?"Use Home to return from another app. Volume and playback stay available.":"Use the same remote in other apps while the Mac helper is online.",74,442,26,white,false);
+                    text(c,lab?"Local emulator only. Turning off clears the code.":"Use on trusted Wi-Fi only. Turning off clears the code.",74,490,24,white,false);
                 }
                 text(c,direct==null?"OK   Start remote":"OK   Stop remote and forget phones",74,592,26,mint,true);
                 removeCallbacks(tick);postDelayed(tick,2000);
@@ -402,14 +446,14 @@ public class Home extends Activity {
                 for(int i=0;i<status.length;i++)text(c,status[i],74,186+i*74,27,i%2==0?mint:white,false);
                 removeCallbacks(tick);postDelayed(tick,3000);
             }
-            text(c,"Back   Return",74,673,22,0xffa8b8ce,false);
+            text(c,"Back   Return",74,673,22,0xffbbbbbb,false);
         }
         void back(){editing=-1;if(mode==6){mode=3;pos=5;invalidate();return;}if(mode!=0){mode=0;pos=last;invalidate();}}
         void select(){
             if(mode>=8){shell.choose();return;}if(mode==7){panel(2);return;}if(mode==0&&pos>=8)favorite(pos-8);
             else if(mode>=3)openTool();
             else if(mode==0&&pos>=5){last=pos;panel(pos-2);}
-            else if(mode==2)panel(9);
+            else if(mode==2)panel(lab?8:9);
             else if(mode==1){if(!apps.isEmpty()){if(editing>=0)assign();else start(apps.get(pos));}}
             else if(pos==3||pos==4){last=pos;panel(pos==3?1:8);if(mode==1)refresh();}
             else start(targets[pos]);
@@ -433,32 +477,124 @@ public class Home extends Activity {
         }
         int savedFit=Math.max(85,Math.min(100,getPreferences(0).getInt("smartFit",100)));
         int trial=90;
+        // Tenths of a degree, positive clockwise.
+        int savedAngle=clampAngle(getPreferences(0).getInt("pictureAngle",0));
+        int trialAngle=savedAngle;
+        boolean hardwareSeat=getPreferences(0).getBoolean("hardwareSeat",false);
+        String savedFrame=getPreferences(0).getString("seatFrame","");
+        String trialFrame="",trialModel="",savedModel=getPreferences(0).getString("seatModel","");
+        Matrix frameMatrix(String frame){
+            if(frame==null||!frame.matches("[0-9]{1,4}(,[0-9]{1,4}){7}"))return null;
+            String[] fields=frame.split(",");
+            float[] dst=new float[8];
+            for(int i=0;i<8;i++){
+                dst[i]=Integer.parseInt(fields[i]);
+                if(dst[i]>(i%2==0?1280:720))return null;
+            }
+            // Keep all corners in order and reject folded or very small frames.
+            for(int i=0;i<8;i+=2){
+                int j=(i+2)%8,k=(i+4)%8;
+                float cross=(dst[j]-dst[i])*(dst[k+1]-dst[j+1])-(dst[j+1]-dst[i+1])*(dst[k]-dst[j]);
+                if(cross<160000)return null;
+            }
+            Matrix matrix=new Matrix();
+            float[] src={0,0,1280,0,1280,720,0,720};
+            return matrix.setPolyToPoly(src,0,dst,0,4)?matrix:null;
+        }
+        void previewFrame(String frame,String model){
+            if(frameMatrix(frame)==null)return;
+            trialFrame=frame;
+            trialModel=model!=null&&model.matches("[0-9.,-]{1,340}")?model:"";
+            trialAngle=0;
+            trial=100;
+            panel(16);
+        }
+        Matrix pictureMatrix(){
+            if(mode==2||mode==7||mode==9||getWidth()==0||getHeight()==0)return null;
+            if(hardwareSeat&&mode!=16)return null;
+            Matrix matrix=frameMatrix(mode==16?trialFrame:savedFrame);
+            if(matrix==null)return null;
+            float scale=(mode==16?trial:savedFit)/100f;
+            matrix.preScale(scale,scale,640,360);
+            matrix.preScale(1280f/getWidth(),720f/getHeight());
+            matrix.postScale(getWidth()/1280f,getHeight()/720f);
+            return matrix;
+        }
+        int clampAngle(int value){return Math.max(-250,Math.min(250,value));}
+        int pictureAngle(){
+            if(mode==2||mode==7||mode==9)return 0;
+            return mode==16?trialAngle:(hardwareSeat?0:savedAngle);
+        }
+        float rotationLimit(int angle,float width,float height){
+            if(angle==0||width<=0||height<=0)return 1;
+            double radians=Math.toRadians(angle/10.0);
+            double cos=Math.cos(radians),sin=Math.abs(Math.sin(radians));
+            return (float)Math.min(width/(width*cos+height*sin),height/(height*cos+width*sin));
+        }
+        void rotatePicture(int angle,boolean save){
+            if(mode!=16){trial=savedFit;panel(16);}
+            trialFrame="";
+            trialAngle=clampAngle(angle);
+            fit(trial,save);
+        }
+        int factoryZoom;
+        int initialFit(){
+            if(savedFit!=100)return savedFit;
+            return factoryZoom==0?90:Math.min(100,Math.round(9000f/factoryZoom));
+        }
         float fitScale(){
             // Calibration frames must always cover the entire projector output.
             if(mode==2||mode==7||mode==9)return 1;
-            return (mode==16?trial:savedFit)/100f;
+            float size=(mode==16?trial:(hardwareSeat?100:savedFit))/100f;
+            return Math.min(size,rotationLimit(pictureAngle(),getWidth(),getHeight()));
         }
         void fit(int n,boolean save){
+            if(mode!=16){trialAngle=savedAngle;trialFrame=savedFrame;trialModel=savedModel;}
             trial=Math.max(85,Math.min(100,n));
             if(save){
                 savedFit=trial;
-                getPreferences(0).edit().putInt("smartFit",savedFit).apply();
+                savedAngle=trialAngle;
+                savedFrame=trialFrame; savedModel=savedFrame.isEmpty()?"":trialModel;
+                getPreferences(0).edit().putInt("smartFit",savedFit).putInt("pictureAngle",savedAngle).putString("seatFrame",savedFrame).putString("seatModel",savedModel).apply();
                 panel(0);
-            }else panel(16);
+            }else if(mode==16)invalidate();else panel(16);
         }
         void fitView(Canvas c){
             grid(c);
-            box(c,254,217,772,286,0xff111f35);
+            if(!trialFrame.isEmpty()){
+                box(c,270,260,740,200,0xff161616);
+                text(c,"Seat alignment   ·   16:9",330,337,38,white,true);
+                text(c,"OK   Save for Aster      Back   Cancel",330,407,29,mint,true);
+                return;
+            }
+            if(trialAngle!=0){
+                box(c,286,258,708,204,0xff161616);
+                text(c,"Rotation   "+(trialAngle/10f)+"°    ·    Width   "+Math.round(fitScale()*100)+"%",331,337,37,white,true);
+                text(c,"↑ ↓   Rotate     OK   Save     Back   Cancel",331,409,26,mint,true);
+                return;
+            }
+            box(c,254,217,772,286,0xff161616);
             text(c,"S M A R T F I T     /     P R E V I E W",306,273,24,mint,true);
             text(c,trial+"%",302,371,76,white,true);
-            text(c,(1280*trial/100)+" × "+(720*trial/100)+"   ·   16:9",596,326,28,white,true);
-            text(c,((100-trial)/2f)+"% margin per side",596,365,23,mint,false);
+            text(c,factoryZoom>0?"Factory zoom  "+factoryZoom+"%":"Aster size only",596,326,28,white,true);
+            text(c,factoryZoom>0?"Est. width  "+Math.round(factoryZoom*trial/100f)+"%":((100-trial)/2f)+"% margin per side",596,365,23,mint,false);
             text(c,"←  →   Size      OK   Save for Aster      Back   Cancel",306,442,24,white,true);
-            text(c,"Menu   Play a local video at this size",306,490,23,0xffb7c8df,false);
+            text(c,"Menu   Play a local video at this size",306,490,23,0xffbbbbbb,false);
         }
         public boolean onTouchEvent(MotionEvent e){
-            float fx=(e.getX()-getWidth()/2f)/fitScale()+getWidth()/2f;
-            float fy=(e.getY()-getHeight()/2f)/fitScale()+getHeight()/2f;
+            float cx=getWidth()/2f,cy=getHeight()/2f;
+            float xOffset=(e.getX()-cx)/fitScale(),yOffset=(e.getY()-cy)/fitScale();
+            double radians=Math.toRadians(pictureAngle()/10.0);
+            float fx=cx+(float)(xOffset*Math.cos(radians)+yOffset*Math.sin(radians));
+            float fy=cy+(float)(yOffset*Math.cos(radians)-xOffset*Math.sin(radians));
+            Matrix matrix=pictureMatrix();
+            if(matrix!=null){
+                Matrix inverse=new Matrix();
+                if(!matrix.invert(inverse))return true;
+                float[] relative={e.getX(),e.getY()};
+                inverse.mapPoints(relative);
+                fx=relative[0];fy=relative[1];
+            }
             if(fx<0||fy<0||fx>=getWidth()||fy>=getHeight())return true;
             if(e.getAction()==1){
                 if(mode>=8){shell.tap((int)(fx*1280/getWidth()),(int)(fy*720/getHeight()));return true;}
@@ -487,7 +623,7 @@ public class Home extends Activity {
             letters.evictAll();invalidate();
         }
         void chart(Canvas c){
-            c.drawColor(0xff07101a);
+            c.drawColor(Color.BLACK);
             p.setStyle(Paint.Style.FILL);
             p.setColor(0xff00ccff);
             c.drawRect(0,0,1280,14,p);c.drawRect(0,706,1280,720,p);
@@ -501,10 +637,24 @@ public class Home extends Activity {
                 for(int b=0;b<3;b++)c.drawRect(x+48,y+46+b*5,x+64,y+48+b*5,p);
             }
         }
+        int detailCell(float x,float y){
+            Matrix matrix=pictureMatrix();
+            if(matrix!=null){
+                float[] pt={x*getWidth()/1280f,y*getHeight()/720f};
+                matrix.mapPoints(pt);
+                return Math.max(0,Math.min(8,(int)(pt[1]*9/getHeight())))*16+Math.max(0,Math.min(15,(int)(pt[0]*16/getWidth())));
+            }
+            float f=fitScale();
+            double radians=Math.toRadians(pictureAngle()/10.0);
+            double dx=(x-640)*f,dy=(y-360)*f;
+            int col=(int)((640+dx*Math.cos(radians)-dy*Math.sin(radians))/80);
+            int row=(int)((360+dx*Math.sin(radians)+dy*Math.cos(radians))/80);
+            return Math.max(0,Math.min(8,row))*16+Math.max(0,Math.min(15,col));
+        }
         void text(Canvas c,String s,int x,int y,int size,int color,boolean bold){
             p.setColor(color);p.setTextSize(size);p.setTypeface(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT);
             if(detail.length()!=144||mode==2||mode==7||size>55||!front){c.drawText(s,x,y,p);return;}
-            int cell=Math.min(8,Math.max(0,(y-size/2)/80))*16+Math.min(15,Math.max(0,(x+(int)p.measureText(s)/2)/80));
+            int cell=detailCell(x+p.measureText(s)/2,y-size/2f);
             int boost=detail.charAt(cell)-48;
             if(boost<=0){c.drawText(s,x,y,p);return;}
             String key=color+"/"+size+"/"+bold+"/"+boost+"/"+s;
@@ -533,29 +683,17 @@ public class Home extends Activity {
             p.setColor(color);c.drawRoundRect(x,y,x+w,y+h,16,16,p);
         }
         void grid(Canvas c){
-            c.drawColor(0xff08101a);
+            c.drawColor(Color.BLACK);
             p.setStrokeWidth(2);
-            for(int i=0;i<=16;i++){p.setColor(i==8?mint:0xff718598);c.drawLine(i*80,0,i*80,720,p);}
+            for(int i=0;i<=16;i++){p.setColor(i==8?mint:0xff999999);c.drawLine(i*80,0,i*80,720,p);}
             for(int i=0;i<=9;i++)c.drawLine(0,i*80,1280,i*80,p);
             p.setStyle(Paint.Style.STROKE);p.setColor(white);p.setStrokeWidth(5);c.drawRect(3,3,1277,717,p);c.drawCircle(640,360,280,p);
             p.setColor(mint);c.drawRect(24,24,1256,696,p);c.drawLine(0,360,1280,360,p);p.setStyle(Paint.Style.FILL);
             for(int i=0;i<4;i++)text(c,""+(i+1),i%2==0?42:1210,i<2?65:683,32,white,true);
             if(mode==16)return;
-            box(c,320,300,640,120,0xff101b29);
-            text(c,"OK    Fine-tune by eye",365,352,29,mint,true);
-            text(c,"Adjust the white frame from your seat",365,391,22,white,false);
-        }
-        Bitmap sky;
-        void paintSky(Canvas c){
-                p.setShader(new LinearGradient(0,0,0,420,new int[]{0xff16223f,0xff915875,0xffffac7a},null,Shader.TileMode.CLAMP));c.drawRect(0,0,1280,420,p);p.setShader(null);
-                p.setColor(0xffffdfae);c.drawCircle(949,184,81,p);
-                for(int j=0;j<4;j++){
-                    Path path=new Path();path.moveTo(0,430);
-                    for(int x=0;x<=1280;x+=5)path.lineTo(x,(float)(220+46*j+45*Math.sin(x*.008+j*2)+13*Math.sin(x*.025+j)+5*Math.cos(x*.07)));
-                    path.lineTo(1280,430);path.close();p.setColor(new int[]{0xffad6571,0xff654466,0xff302c50,0xff141e36}[j]);c.drawPath(path,p);
-                }
-                p.setShader(new LinearGradient(80,0,1020,0,0xff0a1120,0x000a1120,Shader.TileMode.CLAMP));c.drawRect(0,0,1280,430,p);
-                p.setShader(new LinearGradient(0,264,0,423,0x000a1120,0xff0a1120,Shader.TileMode.CLAMP));c.drawRect(0,264,1280,431,p);p.setShader(null);
+            box(c,320,300,640,120,0xff161616);
+            text(c,lab?"OK    Picture preview":"OK    Fine-tune by eye",365,352,29,mint,true);
+            text(c,lab?"Check the border, then press OK to return":"Adjust the white frame from your seat",365,391,22,white,false);
         }
         Runnable tick=new Runnable(){public void run(){invalidate();}};
         void pairCard(Canvas c){
@@ -564,24 +702,35 @@ public class Home extends Activity {
                 text(c,"●   Phone connected",846,66,22,mint,true);
                 return;
             }
-            box(c,724,95,486,232,0xf5111d31);
+            box(c,724,95,486,232,0xf5161616);
+            if(lab){
+                text(c,"ASTER LAB    /    LOCAL REMOTE",755,147,21,mint,true);
+                text(c,direct.address,755,195,28,white,false);
+                text(c,direct.address.startsWith("127.")?direct.pin:"Starting…",755,269,48,white,true);
+                return;
+            }
             if(direct.qr!=null)c.drawBitmap(direct.qr,741,112,null);
             text(c,"PAIR PHONE",961,144,21,mint,true);
             text(c,"Scan on Wi-Fi",961,182,23,white,false);
             text(c,direct.qr==null?"Waiting…":direct.pin,959,237,43,white,true);
-            text(c,direct.address,961,281,18,0xffc7d8ee,false);
+            text(c,direct.address,961,281,18,0xffcecece,false);
         }
         Runnable fade=new Runnable(){public void run(){level=-1;invalidate();}};
         protected void onDraw(Canvas c){
             c.drawColor(Color.BLACK);
             c.save();
-            c.scale(fitScale(),fitScale(),getWidth()/2f,getHeight()/2f);
+            Matrix matrix=pictureMatrix();
+            if(matrix!=null)c.concat(matrix);
+            else{
+                c.rotate(pictureAngle()/10f,getWidth()/2f,getHeight()/2f);
+                c.scale(fitScale(),fitScale(),getWidth()/2f,getHeight()/2f);
+            }
             c.clipRect(0,0,getWidth(),getHeight());
             content(c);
             if(level>=0){
-                box(c,370,598,540,88,0xff121d31);
+                box(c,370,598,540,88,0xff161616);
                 text(c,"Volume   "+level+" / "+maxVolume,398,652,25,white,true);
-                box(c,614,634,264,14,0xff455575);
+                box(c,614,634,264,14,0xff606060);
                 if(level>0)box(c,614,634,264*level/maxVolume,14,mint);
             }
             c.restore();
@@ -589,20 +738,16 @@ public class Home extends Activity {
         void content(Canvas c){
             c.scale(getWidth()/1280f,getHeight()/720f);
             if(mode==16){fitView(c);return;}if(mode>=8){shell.draw(c);return;}if(mode==7){chart(c);return;}if(mode==2){grid(c);return;}if(mode>=3){drawPanel(c);return;}
-            c.drawColor(0xff0a1120);
+            c.drawColor(0xff000000);
             if(mode==0){
-                if(sky==null){
-                    sky=Bitmap.createBitmap(1280,430,Bitmap.Config.ARGB_8888);
-                    paintSky(new Canvas(sky));
-                }
-                c.drawBitmap(sky,0,0,null);
                 boolean invite=direct!=null&&!direct.connected();
-                String title=pos<8?titles[pos]:caption[pos-8];
+                String title=pos<8?titles[pos]:fav[pos-8].isEmpty()?"Pin a favorite":caption[pos-8];
                 p.setTypeface(Typeface.DEFAULT_BOLD);p.setTextSize(invite?51:62);
                 text(c,android.text.TextUtils.ellipsize(title,new android.text.TextPaint(p),invite?624:1000,android.text.TextUtils.TruncateAt.END).toString(),70,204,invite?51:62,white,true);
-                text(c,pos<8?sub[pos]:badges[pos-8]==null&&fav[pos-8].equals(yt)?"Get YouTube for Android TV on Google Play":badges[pos-8]==null?"Choose an app to pin here":"OK   Open app      Menu   Change shortcut",73,253,invite?24:27,white,false);
+                text(c,pos<8?sub[pos]:badges[pos-8]==null&&fav[pos-8].equals(yt)?"Get YouTube for Android TV on Google Play":badges[pos-8]==null?"Press OK to choose an app for slot "+(pos-7):"OK   Open app      Menu   Change shortcut",73,253,invite?24:27,white,false);
                 pairCard(c);
-                text(c,"FAVORITE APPS",72,320,21,0xffbac7dc,true);
+                int count=0;for(String id:fav)if(!id.isEmpty())count++;
+                text(c,"FAVORITES    "+count+" / 5",72,320,22,mint,true);
                 drawFavorites(c);
             } else text(c,editing<0?"All apps":"Choose app for slot "+(editing+1),70,143,48,white,true);
             text(c,"✦  A S T E R    O S",72,68,27,mint,true);
@@ -612,9 +757,9 @@ public class Home extends Activity {
                 int x=70+i%4*288,y=(mode==0?492:180)+(i-base)/4*(mode==0?86:142);
                 if(mode==0){c.save();c.clipRect(x-6,y-6,x+280,y+82);}
                 boolean on=i==pos;
-                int fg=on?0xff091b29:white;
+                int fg=on?0xff000000:white;
                 if(on)box(c,x-5,y-5,284,mode==0?86:134,white);
-                box(c,x,y,274,mode==0?76:124,on?mint:new int[]{0xff233753,0xff343059,0xff193e4c,0xff2a354c}[i%4]);
+                box(c,x,y,274,mode==0?76:124,on?mint:0xff292929);
                 if(mode==0){
                     y-=24; if(i==3){for(int j=0;j<4;j++){p.setColor(fg);c.drawRect(x+25+j%2*19,y+46+j/2*19,x+40+j%2*19,y+61+j/2*19,p);}}
                     else if(i==1||i==7){
@@ -630,7 +775,7 @@ public class Home extends Activity {
                 if(size<18){size=18;p.setTextSize(size);label=label.substring(0,p.breakText(label,true,158,null))+"…";}
                 text(c,label,x+80,y+71,size,fg,true);if(mode==0)c.restore();
             }
-            text(c,mode==0?"Menu   Edit favorite     ·     OK   Select":"Back   Home        "+(pos/12+1)+" / "+Math.max(1,(apps.size()+11)/12),72,697,21,0xffa8b8ce,false);
+            text(c,mode==0?(pos>=8?"Menu   Edit favorite     ·     OK   Select":"↑   Favorites     ·     OK   Open"):"Back   Home        "+(pos/12+1)+" / "+Math.max(1,(apps.size()+11)/12),72,697,21,0xffbbbbbb,false);
             removeCallbacks(tick);
             if(front){
                 long next=60000-System.currentTimeMillis()%60000;

@@ -82,6 +82,10 @@ class Picture:
             args=f' {ch} {old} {val}'
         paths=self.sh('pm path local.aster.tv; pm path com.htc.htcsettings').splitlines()
         app=next((p[8:] for p in paths if re.fullmatch(r'package:/data/app/[A-Za-z0-9_~=/.-]+/base\.apk',p) and 'local.aster.tv-' in p),None)
+        if not app:
+            app=next((p[8:] for p in paths if p in (
+                'package:/product/app/AsterHome/AsterHome.apk',
+                'package:/system/product/app/AsterHome/AsterHome.apk')),None)
         vendor=next((p[8:] for p in paths if re.fullmatch(r'package:/(?:system/)?product/app/HotackSettingsT08_QZ[\w.-]*/[\w.-]+\.apk',p)),None)
         if not app or not vendor:raise ValueError()
         result=self.sh(f'CLASSPATH={app}:{vendor} app_process /system/bin local.aster.tv.Picture'+args)

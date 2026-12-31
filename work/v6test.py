@@ -30,3 +30,11 @@ with patch('select.select',return_value=([],[],[])):
  try:f.write([{'id':1}]);assert False
  except TimeoutError:pass
 print("Partial write and timeout passed")
+for root in ('/product','/system/product'):
+ def product_shell(cmd):
+  apk=root+'/app/AsterHome/AsterHome.apk'
+  if cmd.startswith('pm path'):return 'package:'+apk+'\npackage:/product/app/HotackSettingsT08_QZ-V1/test.apk'
+  assert cmd.startswith('CLASSPATH='+apk+':')
+  return 'ASTER_PQ [50,51,52,53,54,55]'
+ assert Picture(product_shell).handle('picture:read')['values'][5]==55
+print('AOSP product paths passed')

@@ -81,7 +81,7 @@ public final class Keys extends InputMethodService {
             return true;
         }
         public void onDraw(Canvas c){
-            c.drawColor(0xff0b1526);c.scale(getWidth()/1280f,getHeight()/(demo?720f:335f));
+            c.drawColor(0xff000000);c.scale(getWidth()/1280f,getHeight()/(demo?720f:335f));
             p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.DEFAULT_BOLD);
             if(demo){
                 p.setTextSize(26);p.setColor(0xff8df4dc);c.drawText("ASTER KEYBOARD    /    PREVIEW",640,105,p);
@@ -91,9 +91,9 @@ public final class Keys extends InputMethodService {
             for(int r=0;r<5;r++)for(int i=0;i<(r==4?6:10);i++){
                 int w=r==4?200:120,x=40+w*i,y=10+63*r;
                 boolean on=row==r&&col==i;
-                p.setColor(on?0xff8df4dc:r==4&&i==0&&upper?0xff306c70:0xff223653);
+                p.setColor(on?0xff8df4dc:r==4&&i==0&&upper?0xff306c70:0xff292929);
                 c.drawRoundRect(x+4,y+3,x+w-4,y+60,12,12,p);
-                p.setColor(on?0xff0a1321:Color.WHITE);p.setTextSize(r==4?23:28);
+                p.setColor(on?0xff000000:Color.WHITE);p.setTextSize(r==4?23:28);
                 c.drawText(key(r,i),x+w/2,y+40,p);
             }
         }

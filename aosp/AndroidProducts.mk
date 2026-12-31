@@ -1,0 +1,2 @@
+PRODUCT_MAKEFILES := $(LOCAL_DIR)/aster_x86_64.mk
+COMMON_LUNCH_CHOICES := aster_x86_64-userdebug

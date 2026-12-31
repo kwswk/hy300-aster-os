@@ -1,28 +1,54 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aster OS</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><title>Aster OS</title>
 <style>
-*{box-sizing:border-box}body{background:linear-gradient(#202940,#0a1120 55%);margin:auto;max-width:435px;min-height:100svh;padding:3svh 20px;color:#f6fbff;font:16px system-ui}header,section{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}header{color:#8df4dc;letter-spacing:3px}small{letter-spacing:0;color:#ced8eb}button{font:600 17px system-ui;color:inherit;background:#253550;border:0;border-radius:18px;height:clamp(48px,7svh,72px);flex:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:active{background:white!important;color:#132034;transform:scale(.94)}main{display:grid;grid-template-columns:repeat(3,1fr);width:min(80vw,33svh,340px);aspect-ratio:1;margin:2svh auto;border-radius:100%;background:#1e304b;overflow:hidden}main button{height:100%;background:none;font-size:26px;border-radius:50%}#ok{background:#8df4dc;color:#091b29;font-size:22px}p{color:#c0cfe6;font-size:14px;line-height:1.45}h3{font-size:12px;letter-spacing:2px;color:#8df4dc;margin-top:3vh}
+*{box-sizing:border-box}body{background:#000000;margin:auto;max-width:435px;min-height:100svh;padding:3svh 20px;color:#fafafa;font:16px system-ui}header,section{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}header{color:#8df4dc;letter-spacing:3px}small{letter-spacing:0;color:#cecece}button{font:600 17px system-ui;color:inherit;background:#292929;border:0;border-radius:18px;height:clamp(48px,7svh,72px);flex:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:active{background:white!important;color:#000000;transform:scale(.94)}main{display:grid;grid-template-columns:repeat(3,1fr);width:min(80vw,33svh,340px);aspect-ratio:1;margin:2svh auto;border-radius:100%;background:#202020;overflow:hidden}main button{height:100%;background:none;font-size:26px;border-radius:50%}#ok{background:#8df4dc;color:#000000;font-size:22px}p{color:#cecece;font-size:14px;line-height:1.45}h3{font-size:12px;letter-spacing:2px;color:#8df4dc;margin-top:3vh}
 </style>
-<header><b>✦ ASTER OS</b><small id=status>HY300</small></header>
+<header><b>✦ ASTER OS</b><small id=status role="status">HY300</small></header>
 <form id=login><h1>Pair your phone</h1><p>Enter the eight digits shown on the projector’s Home screen.</p><input aria-label="Pairing code" required inputmode=numeric autocomplete=one-time-code maxlength=8 pattern="[0-9]{8}" placeholder="00000000"><button>Connect</button></form><div id=remote hidden>
 <div id="favs"><div class="favtitle"><b>FAVORITES</b><button id="change">Edit</button></div>
 <div id="strip"><button data-k="fav0" disabled><i>·</i><span>—</span></button><button data-k="fav1" disabled><i>·</i><span>—</span></button><button data-k="fav2" disabled><i>·</i><span>—</span></button><button data-k="fav3" disabled><i>·</i><span>—</span></button><button data-k="fav4" disabled><i>·</i><span>—</span></button></div>
 <p id="tip" hidden></p></div>
 <div id="lab" hidden>
-<header><b>✦ ALIGNMENT</b><button id="exitlab">Remote</button></header>
-<p id="live" role="status">Checking the Mac helper…</p>
-<div id="sensors"><div>Tilt X<strong id="pitch">—</strong></div><div>Tilt Y<strong id="roll">—</strong></div><div>Sensor<strong id="still">—</strong></div></div>
-<p id="motion">Angles are relative to the sensor mount. Keep the projector still.</p>
-<h3>01 &nbsp; / &nbsp; CHECK THE PICTURE</h3>
-<section><button id="showchart" class="primary">Show chart</button><button id="showgrid">Test grid</button></section>
+<div id="labTop">
+<header><b>✦ Alignment</b><button id="exitlab">Remote</button></header>
+<nav aria-label="Calibration"><button data-page="adjust" aria-pressed="true">Adjust</button><button data-page="scan" aria-pressed="false">Scan</button><button data-page="saved" aria-pressed="false">Saved</button></nav>
+</div>
+<p id="live" role="status">Connecting to projector…</p>
+<div id="adjust">
+<section class="labHeading"><div><h2>Picture position</h2><small id="scope">Checking settings…</small></div><button id="showgrid">Test grid</button></section>
+<div id="offsetBox" hidden>
+<svg id="seatDiagram" viewBox="0 0 360 128" aria-label="Estimated projector frame" role="img">
+<defs><pattern id="seatDots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".9" fill="#424846"/></pattern></defs>
+<rect width="360" height="128" fill="url(#seatDots)"/>
+<g transform="translate(78 7) scale(.159)">
+<rect width="1280" height="720" rx="8" fill="#101413" stroke="#63716e" stroke-width="7" stroke-dasharray="22 20"/>
+<path id="frameShape" fill="#8df4dc18" stroke="#8df4dc" stroke-width="10" stroke-linejoin="round"/>
+<path id="frameLines" stroke="#8df4dc80" stroke-width="5" fill="none"/></g>
+</svg>
+<p id="scopeHint">Aster Home only. Release to preview. Moving the picture can reduce its size.</p>
+<label>Seat correction <output id="blendLabel"></output><input type="range" min="0" max="100" id="blend"></label>
+<div class="ends"><span>Wall level</span><span>Your seat</span></div>
+<label>Left / right <output id="shiftXLabel"></output><input type="range" min="-100" max="100" id="shiftX"></label>
+<label>Up / down <output id="shiftYLabel"></output><input type="range" min="-60" max="60" id="shiftY"></label>
+<p id="offsetStatus" role="status"></p>
+<section class="saveRow"><button id="offsetReset">Reset</button><button id="offsetSave" class="primary" disabled>Save for Aster</button><button id="allApps" class="primary" hidden>Apply to all apps</button></section>
+</div>
+<details id="rotationBox">
+<summary>Rotate picture · <span id="rotationValue">0°</span></summary>
+<p>Preview the grid from your seat. Positive angles turn clockwise. Aster shrinks the picture to keep all four corners visible.</p>
+<input id="rotation" type="range" min="-25" max="25" step="0.1" value="0" aria-label="Picture rotation in degrees">
+<section><button id="turnLeft">−0.5°</button><button id="turnZero">Reset</button><button id="turnRight">+0.5°</button></section>
+<section><button id="turnPreview">Preview</button><button id="turnSave" class="primary">Save for Aster</button></section>
+<p id="turnStatus" role="status">Aster Home and its preview grid. Other apps use the projector settings.</p>
+</details>
 <details id="fitbox">
 <summary>SmartFit · Picture size</summary>
-<p>Open Aster Home on the projector. Try a smaller frame and check the corner numbers from your seat.</p>
+<p>Choose the width from your seat. Aster accounts for reported factory zoom. Keystone can reduce the usable area further.</p>
 <div id="fitwall"><div id="fitframe"><strong id="fitpct">90%</strong><span id="fitdim"></span></div></div>
 <input id="fitlevel" type="range" aria-label="Picture width percent" min="85" max="100" value="90" step="1">
 <section id="fitsizes"><button>85%</button><button>90%</button><button>95%</button><button>100%</button></section>
 <p id="fitinfo"></p>
 <section><button id="fitpreview">Preview</button><button id="fitsave" class="primary">Save for Aster</button></section>
-<p id="fitstatus" role="status">Preview affects the test picture. Back cancels. Saving resizes Aster menus. The calibration chart stays full size.</p>
+<p id="fitstatus" role="status">Preview affects the test picture. Back cancels. Saving adjusts Aster menus. The calibration chart stays full size.</p>
 <section><button id="fitmovie">Play a local video at this size</button></section>
 <p>Choose a file on the projector. During playback use ↑ ↓ to resize, OK to pause and Back to close.</p>
 <h3>OTHER APPS &amp; HDMI</h3>
@@ -44,56 +70,126 @@
 </div>
 <p id="trimnote" role="status">Each change asks for confirmation. Wait for the grid to return. Use Undo in Saved positions to go back one step.</p>
 </details>
-<h3>02 &nbsp; / &nbsp; SCAN ON THIS PHONE</h3>
-<p>Tap <b>Show chart</b>. Use 1× in landscape with the phone level and parallel to the wall. Include the entire blue frame with a little wall around it. Tap to focus.</p>
-<section><label class="pick">Take photo<input id="take" type="file" accept="image/*" capture="environment"></label><label class="pick">Choose photo<input id="choose" type="file" accept="image/*"></label></section>
-<p>Only measurements leave your phone. Camera angle can hide skew. If the photo looks square but the wall looks uneven, use Fine-tune by eye.</p>
+<details class="labMore"><summary>Projector sensor</summary><div id="sensors"><div>Tilt X<strong id="pitch">—</strong></div><div>Tilt Y<strong id="roll">—</strong></div><div>Sensor<strong id="still">—</strong></div></div>
+<p id="motion">Angles are relative to the sensor mount. Keep the projector still.</p>
+</details>
+<button id="endhome">Return to Aster Home</button>
+</div>
+<div id="scan" hidden>
+<div id="scanBlocked" hidden><h2>All apps are aligned</h2><p>Use Adjust to move the picture. To start a new scan, open Saved and restore “Before all apps”. This changes the projector for every app.</p><button id="goSaved">Open saved positions</button></div>
+<div id="scanFlow">
+<div id="capture">
+<h2>Scan from your seat</h2>
+<p>Show the blue chart on the projector. Keep it on screen while you take the photo.</p>
+<button id="showchart" class="primary">Show chart</button>
+<div id="upload" hidden>
+<p>Use your iPhone Camera at 1× in portrait. Include the four blue corners and the line where the wall meets the ceiling.</p>
+<section><label class="pick">Choose photo<input id="choose" type="file" accept="image/*"></label><label class="pick">Take photo<input id="take" type="file" accept="image/*" capture="environment"></label></section>
+<p>Choose the original JPEG for sensor readings. The photo stays on your phone.</p>
+</div></div>
 <p id="scanmsg" role="status"></p>
 <div id="review" hidden>
 <canvas id="preview"></canvas>
-<p>Place each dot on the actual blue corner. The dashed line previews the 16:9 target. Leave the dots on the blue frame.</p>
+<p id="phonePose"></p>
+<button id="markWall" hidden>Mark ceiling seam</button>
+<p id="seatStatus" role="status"></p>
+<section><button id="seatPreview" class="primary">Preview</button><button id="seatSave" disabled>Save for Aster</button></section>
+<details class="labMore"><summary>Other ways to align</summary>
+<section><button id="photoLevel">Photo level</button><button id="keepAngle">Keep angle</button></section>
+<div id="angleChoice" hidden>
+<p id="angleHint"></p>
+<section>
+<button id="levelFrame">Preview rotation</button>
+</section>
+</div>
+<h3>Projector corners · All apps</h3>
 <div id="stats"></div><p id="steps"></p>
-<section><button id="apply" class="primary">Apply one pass</button><button id="discard">Discard</button></section>
-<h3>03 &nbsp; / &nbsp; OPTICAL DETAIL</h3>
+<section><button id="apply" class="primary">Apply one pass</button></section></details>
+<details class="labMore"><summary>Focus &amp; text</summary>
 <canvas id="heat" width="480" height="270"></canvas><p id="detailtext"></p>
 <section><button id="boost">Enhance text</button><button id="raw">Original text</button></section>
 <p>Mint marks clearer regions. Amber marks softer ones. Use the focus wheel, then scan again. Text enhancement affects Aster only.</p>
 </div>
-<h3>SAVED POSITIONS</h3>
-<p>Save the current eight offsets, tilt and Aster text tuning on this Mac. Similar tilt does not guarantee the same wall or distance.</p>
-<section><input id="pname" maxlength="30" placeholder="Bedroom" aria-label="Profile name"><button id="storeprofile">Save</button></section>
+<button id="resettext">Reset Aster text</button></details>
+<button id="discard">Choose another photo</button>
+</div></div>
+<div id="saved" hidden>
+<h2>Saved positions</h2><p>Restore moves the projector corners. Keep the Mac awake and wait for the grid before using the remote.</p>
 <div id="profiles"></div>
-<section><button id="resettext">Reset Aster text</button><button id="endhome">Home</button></section>
-<p>Leave factory Auto off. Don’t touch the remote while corners move. Use Undo after a poor result. The Mac must stay awake.</p>
+<details class="labMore"><summary>Save current position</summary>
+<input id="seat" type="text" maxlength="24" placeholder="Viewing seat (optional)" aria-label="Viewing seat">
+<section><input id="pname" maxlength="30" placeholder="Bedroom" aria-label="Profile name"><button id="storeprofile">Save</button></section>
+</details></div>
 </div>
 <style>
-#lab{position:fixed;inset:0;z-index:5;background:#0b1323;padding:20px max(20px,calc((100vw - 480px)/2)) 80px;overflow:auto;overscroll-behavior:contain}
-#lab header{position:sticky;top:-20px;background:#0b1323;padding:12px 0;z-index:2}#lab button,.pick{height:48px;font-size:15px;border-radius:14px}
-#lab #exitlab{flex:0 0 90px;height:39px}#lab .primary,.pick:first-child{background:#8df4dc;color:#092134}
-.pick{position:relative;display:grid;place-items:center;background:#253550;font-weight:600;flex:1;overflow:hidden}.pick input{inset:0;position:absolute;opacity:0;height:100%;margin:0}
-#lab button:disabled{opacity:.4}#lab #live{color:#8df4dc;font-weight:600}#lab #pname{font:16px system-ui;letter-spacing:normal;text-align:left;padding:14px;margin:0;width:65%}
-#sensors{display:flex;gap:8px}#sensors div{flex:1;padding:12px;background:#192940;border-radius:14px;color:#adbed4;font-size:13px}#sensors strong{display:block;color:#fff;font-size:19px;margin-top:5px}
+#lab{position:fixed;inset:0;z-index:5;background:#000000;padding:20px max(20px,calc((100vw - 480px)/2)) 80px;overflow:auto;overscroll-behavior:contain}
+#lab header{position:sticky;top:-20px;background:#000000;padding:12px 0;z-index:2}#lab button,.pick{height:48px;font-size:15px;border-radius:14px}
+#lab #exitlab{flex:0 0 90px;height:39px}#lab .primary,.pick:first-child{background:#8df4dc;color:#000000}
+.pick{position:relative;display:grid;place-items:center;background:#292929;font-weight:600;flex:1;overflow:hidden}.pick input{inset:0;position:absolute;opacity:0;height:100%;margin:0}
+#lab button:disabled{opacity:.4}#lab #live{color:#8df4dc;font-weight:600}#lab #seat,#lab #pname{font:16px system-ui;letter-spacing:normal;text-align:left;padding:14px;margin:0;width:65%}
+#sensors{display:flex;gap:8px}#sensors div{flex:1;padding:12px;background:#202020;border-radius:14px;color:#bbbbbb;font-size:13px}#sensors strong{display:block;color:#fff;font-size:19px;margin-top:5px}
 #lab canvas{width:100%;border-radius:10px}#preview{touch-action:none}#lab #profiles div{flex:1;overflow-wrap:anywhere}#profiles button{flex:0 0 76px}#profiles button:last-child.remove{flex-basis:36px}
-#profiles small{display:block;text-align:left}#profiles section{border-bottom:1px solid #24344b;padding:12px 0}
+#profiles button:disabled{opacity:.45}#profiles small{display:block;text-align:left}#profiles section{border-bottom:1px solid #292929;padding:12px 0}
+#offsetBox input{display:block;width:100%;height:42px;accent-color:#8df4dc;padding:0;margin:0 0 10px}#offsetBox label{display:block;font-size:15px}#offsetBox output{float:right}#offsetBox p{font-size:14px}#offsetBox summary{padding:14px 0;color:#8df4dc;font-weight:650}#offsetBox,#rotationBox{background:#161616;border-radius:16px;padding:0 14px;margin-top:12px}
+#rotationBox summary{cursor:pointer;padding:14px 0;font-weight:650;color:#8df4dc}
+#lab #rotation{padding:0;width:100%;margin:8px 0;accent-color:#8df4dc;height:34px}
+#rotationBox p{margin:0 0 12px}
+#rotationBox section{gap:6px}
+#rotationBox button{padding:8px 4px}
+#angleChoice p{margin:12px 0}
 #stats,#scanmsg{font-size:15px;color:#8df4dc}#lab h3{margin-top:26px}
 #fitwall{background:black;aspect-ratio:16/9;display:grid;place-items:center;border-radius:10px}
-#fitframe{border:2px solid #8df4dc;width:90%;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,#7e9aba33 0 1px,transparent 1px 6.25%),repeating-linear-gradient(#7e9aba33 0 1px,transparent 1px 11.111%),#152740}
+#fitframe{border:2px solid #8df4dc;width:90%;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,#99999933 0 1px,transparent 1px 6.25%),repeating-linear-gradient(#99999933 0 1px,transparent 1px 11.111%),#202020}
 #fitpct{font-size:32px}#fitdim{font-size:13px;color:#8df4dc}
 #lab #fitlevel{padding:0;width:100%;margin:8px 0;accent-color:#8df4dc;height:34px}
 #fitbox summary{cursor:pointer;padding:14px 0;font-weight:650;color:#8df4dc}
-#fitbox p{margin:0;padding:0 0 14px}#fitsizes [aria-pressed=true]{background:#8df4dc;color:#0b1323}
-#fitbox,#trim{background:#141f34;border-radius:16px;padding:0 14px;margin-top:12px}
+#fitbox p{margin:0;padding:0 0 14px}#fitsizes [aria-pressed=true]{background:#8df4dc;color:#000000}
+#fitbox,#trim{background:#161616;border-radius:16px;padding:0 14px;margin-top:12px}
 #trim summary{cursor:pointer;padding:14px 0;font-weight:650;color:#8df4dc}
 #trim p{margin:0;padding:0 0 14px}#trim #trimnote{padding:12px 0 16px}
 .amount,.edges{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#lab .amount button{height:44px;background:transparent;border:1px solid #435570}
-#lab .amount button[aria-pressed=true]{background:#8df4dc;color:#0b1323;border-color:transparent}
+#lab .amount button{height:44px;background:transparent;border:1px solid #606060}
+#lab .amount button[aria-pressed=true]{background:#8df4dc;color:#000000;border-color:transparent}
 .edges{margin-top:12px}#lab .edges button{height:82px;font-size:14px}
-.edges svg{display:block;width:46px;margin:0 auto 6px;fill:none;stroke:#ced8eb;stroke-width:2;stroke-linejoin:round}
+.edges svg{display:block;width:46px;margin:0 auto 6px;fill:none;stroke:#cecece;stroke-width:2;stroke-linejoin:round}
 .edges path+path{stroke:#8df4dc;stroke-width:4;stroke-linecap:round}
+
+#lab [hidden]{display:none!important}
+#lab{padding-top:env(safe-area-inset-top);padding-bottom:calc(36px + env(safe-area-inset-bottom));scroll-padding-top:124px;color-scheme:dark}
+#labTop{position:sticky;top:0;background:black;z-index:4;padding-bottom:12px}
+#lab header{position:static;margin:0;font-size:20px;letter-spacing:0;color:#8df4dc}
+#lab #exitlab,#lab #showgrid{font-size:14px;flex:0 0 92px;height:44px;border-radius:24px}
+#lab nav{display:flex;background:#1a1a1a;border-radius:15px;padding:4px}
+#lab nav button{background:none;color:#c1c9c7;height:44px;border-radius:12px}
+#lab nav [aria-pressed=true]{background:#373c3b;color:#a0f8e5}
+#lab h2{font-size:21px;letter-spacing:-.4px;margin:0 0 4px}
+#lab .labHeading{margin:9px 0 14px}
+#lab #scope{color:#8df4dc;font-size:14px}
+#lab p:empty{display:none}
+#lab #live{margin:6px 0 12px;font-weight:500}
+#lab #offsetBox{background:none;padding:0;margin:0}
+#seatDiagram{display:block;width:100%;height:clamp(88px,16svh,155px);background:#111514;border-radius:16px}
+#lab #offsetBox label{font-weight:560;font-size:16px;margin-top:10px}
+#lab output{color:#8df4dc;font-variant-numeric:tabular-nums}
+#lab #offsetBox input{margin:0;height:44px;border:0;background:none}
+#lab .ends{display:flex;justify-content:space-between;color:#bdc8c5;font-size:13px;margin:-5px 0 16px}
+#lab .saveRow{margin:12px 0 0;padding-bottom:12px}
+#lab #offsetReset{flex:0 0 28%}
+#lab .labMore{border-top:1px solid #303634;margin-top:14px}
+#lab .labMore summary{font-weight:600;padding:16px 0;cursor:pointer}
+#lab button:is(#endhome,#discard,#goSaved,#markWall,#showchart,#resettext){width:100%;margin:8px 0}
+#lab #seat{width:100%;margin-bottom:8px}
+#lab #profiles small{font-size:13px;color:#bcc6c3;margin-top:5px}
+#lab #profiles .remove{flex-basis:44px}
+#lab #preview{display:block;width:auto;max-width:100%;max-height:50svh;margin:auto}
+#lab #scanmsg{font-weight:550}
+#lab #phonePose{font-size:13px;text-align:center}
+#lab :focus-visible{outline:2px solid #8df4dc;outline-offset:3px}
+#lab input{caret-color:#8df4dc}
+#lab ::selection{background:#8df4dc;color:black}
 </style>
-<section><button data-k=back>↩ Back</button><button data-k=home>Home</button><button data-k=menu>Menu</button></section>
-<section><button id=keyboard>Keyboard</button><button id="picture">Picture</button><button id="opt" aria-label="Calibrate · 邊位修正">Calibrate</button></section>
+<section id="nav"><button data-k=back>Back</button><button data-k=home>Home</button><button data-k=menu>Menu</button></section>
+<p id="resume" role="status" hidden>Another app is open. Tap Home to use the D-pad.</p>
 <div id="pq" hidden>
 <header><b>✦ PICTURE</b><button id="exitPQ">Remote</button></header>
 <p id="pqStatus" role="status"></p>
@@ -116,36 +212,64 @@
 <div id="inputbar"><button id="padMode" aria-pressed="false">Trackpad</button><button id="turbo" aria-pressed="false">Fast keys off</button></div>
 <div id="pad" hidden><b>＋</b><span>Slide to move · Tap to click</span><span>Two fingers to scroll or tap for Back</span></div>
 <p id="inputNote" role="status" hidden></p>
-<main><i></i><button data-k=up>▲</button><i></i><button data-k=left>◀</button><button id=ok data-k=ok>OK</button><button data-k=right>▶</button><i></i><button data-k=down>▼</button></main>
-<section><button data-k=minus>Vol −</button><button data-k=play>▶ Ⅱ</button><button data-k=plus>Vol +</button></section>
-<h3>PROJECTOR · 邊位修正</h3>
+<main aria-label="Navigation"><i></i><button data-k=up aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><i></i><button data-k=left aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id=ok data-k=ok>OK</button><button data-k=right aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><i></i><button data-k=down aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></main>
+<section id="media"><button data-k=minus>Vol −</button><button data-k=play aria-label="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14l9-7z M17 6v12 M21 6v12"/></svg></button><button data-k=plus>Vol +</button></section>
+<section id="tools"><button id=keyboard>Keyboard</button><button id="picture">Picture</button><button id="opt" aria-label="Calibrate · 邊位修正">Calibrate</button></section>
+<h3>Projector controls · 邊位修正</h3>
 <section><button data-k=grid>Test grid</button><button data-k=project>Alignment</button></section>
 <section><button data-k=airplay>AirPlay</button><button data-k=hdmi>HDMI</button></section>
 <section><button data-k=quick>Controls</button><button data-k=audio>Audio</button></section>
 <p>Keep the Mac helper awake for navigation in other apps.</p><button id=forget>Disconnect</button></div>
 <style>
-form{margin-top:14svh}h1{font-size:34px;letter-spacing:-1px}form button,input{width:100%;border:0;text-align:center}input{font:600 32px system-ui;background:#233550;color:white;padding:20px 0;letter-spacing:5px;border-radius:18px;margin:18px 0}form button{background:#8df4dc;color:#102338}#forget{width:100%;background:none;color:#98adc4;font-size:14px}small{font-size:13px;text-align:right}header{min-height:32px}
-#typeform{margin:0}#message{font:18px system-ui;letter-spacing:0;text-align:left;padding:16px;margin:0 0 12px}#typeform button{height:50px}#favs button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#favs,#typing{padding:12px 0 4px;border-bottom:1px solid #42516a}#keyboard.active,#apps.active{color:#8df4dc;background:#284452}#feedback{color:#8df4dc}main{width:min(78vw,31svh,320px)}section{margin-bottom:10px}
+form{margin-top:14svh}h1{font-size:34px;letter-spacing:-1px}form button,input{width:100%;border:0;text-align:center}input{font:600 32px system-ui;background:#292929;color:white;padding:20px 0;letter-spacing:5px;border-radius:18px;margin:18px 0}form button{background:#8df4dc;color:#161616}#forget{width:100%;background:none;color:#bbbbbb;font-size:14px}small{font-size:13px;text-align:right}header{min-height:32px}
+#typeform{margin:0}#message{font:18px system-ui;letter-spacing:0;text-align:left;padding:16px;margin:0 0 12px}#typeform button{height:50px}#favs button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#favs,#typing{padding:12px 0 4px;border-bottom:1px solid #606060}#keyboard.active,#apps.active{color:#8df4dc;background:#292929}#feedback{color:#8df4dc}main{width:min(78vw,31svh,320px)}section{margin-bottom:10px}
 #favs{padding:0 0 14px;margin-bottom:14px}#strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #strip button{display:grid;justify-items:center;background:none;padding:0;height:auto;gap:6px;border-radius:10px}
-#strip img,#strip i{display:grid;place-items:center;font:400 28px system-ui;width:100%;max-width:60px;aspect-ratio:1;border-radius:15px;background:#233652;color:#8df4dc;object-fit:contain;padding:6px}
+#strip img,#strip i{display:grid;place-items:center;font:400 28px system-ui;width:100%;max-width:60px;aspect-ratio:1;border-radius:15px;background:#292929;color:#8df4dc;object-fit:contain;padding:6px}
 #strip span{font:500 clamp(10px,2.8vw,12px) system-ui;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #strip.editing img,#strip.editing i{box-shadow:inset 0 0 0 2px #8df4dc}
 .favtitle{display:flex;align-items:center;justify-content:space-between;color:#8df4dc;font-size:12px;letter-spacing:2px}
 #change{color:#8df4dc;background:none;flex:none;height:40px;font-size:14px;padding:0 6px}
 #tip{margin:10px 0 0}body>header{margin-bottom:4px}#opt{color:#8df4dc}
-#pq{position:fixed;inset:0;z-index:6;background:#0b1323;padding:16px max(20px,calc((100vw - 460px)/2)) 70px;overflow:auto}
-#pq header{position:sticky;top:-16px;background:#0b1323;padding:12px 0;z-index:1}
+#pq{position:fixed;inset:0;z-index:6;background:#000000;padding:16px max(20px,calc((100vw - 460px)/2)) 70px;overflow:auto}
+#pq header{position:sticky;top:-16px;background:#000000;padding:12px 0;z-index:1}
 #pq button{font-size:15px;height:44px;border-radius:13px}#exitPQ{flex:0 0 92px}
-#pqRows label{display:block;padding:14px 16px 6px;background:#17273f;border-radius:16px;margin:10px 0;font-weight:600}
+#pqRows label{display:block;padding:14px 16px 6px;background:#202020;border-radius:16px;margin:10px 0;font-weight:600}
 #pqRows output{float:right;color:#8df4dc;font-variant-numeric:tabular-nums}
 #pq input{height:36px;padding:0;margin:4px 0 0;width:100%;accent-color:#8df4dc}
 #pqStatus,#zoomInfo,#inputNote{color:#8df4dc}#pq button:disabled{opacity:.45}
-#inputbar{display:flex;gap:10px;margin-top:10px}#inputbar button,#liveKeys{font-size:14px;height:40px;background:#17273f;border-radius:12px;color:#afc5de}
-#inputbar button[aria-pressed=true],#liveKeys[aria-pressed=true]{background:#8df4dc;color:#091b29}
-#pad{border:1px solid #435773;border-radius:24px;background:radial-gradient(#425876 1px,transparent 1px) 0 0/16px 16px,#142239;height:31svh;min-height:164px;margin:2svh auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#bbd2e8;font-size:14px;text-align:center}
+#inputbar[hidden]{display:none}#inputbar{display:flex;gap:10px;margin-top:10px}#inputbar button,#liveKeys{font-size:14px;height:40px;background:#202020;border-radius:12px;color:#bbbbbb}
+#inputbar button[aria-pressed=true],#liveKeys[aria-pressed=true]{background:#8df4dc;color:#000000}
+#pad{border:1px solid #606060;border-radius:24px;background:radial-gradient(#606060 1px,transparent 1px) 0 0/16px 16px,#161616;height:31svh;min-height:164px;margin:2svh auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#cecece;font-size:14px;text-align:center}
 #pad:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:7px}#pad b{color:#8df4dc;font-size:32px}
 #remote main[hidden]{display:none}#remote>section button{font-size:clamp(14px,4vw,17px)}
+
+/* Keep the primary controls together above the fold. */
+body{padding: max(12px,env(safe-area-inset-top)) clamp(12px,4.8vw,20px) max(18px,env(safe-area-inset-bottom))}
+#remote [hidden]{display:none!important}
+#remote>section,#inputbar{gap:8px}
+#remote>section button{height:clamp(48px,6.6svh,60px);border-radius:15px}
+#remote button:focus-visible{outline:3px solid #ffcf8c;outline-offset:2px}
+#remote button:disabled{opacity:.45}
+#favs{padding:0 0 12px;margin-bottom:12px}
+#strip span{font-size:clamp(11px,3vw,13px)}
+#change{min-width:48px;height:48px;text-align:right}
+#nav{margin-bottom:4px}
+#nav [data-k=home]{background:#474747}
+#remote main{margin:12px auto;width:min(75vw,clamp(188px,32svh,318px));background:#202020}
+#remote main svg,#media svg{width:28px;height:28px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.1;fill:none;vertical-align:middle}
+#media{margin-bottom:14px}
+#media [data-k=play]{background:#474747}
+#remote #inputbar{margin:0}
+#inputbar button,#liveKeys{min-height:48px}
+#resume{color:#ffda9e;margin:14px 0}
+#tools{padding-top:14px;border-top:1px solid #474747}
+#remote>h3{font-size:15px;letter-spacing:.4px;margin:22px 0 12px}
+#remote.lab-away main,#remote.lab-away #favs,#remote.lab-away>h3,#remote.lab-away>h3~section{display:none}
+#remote.lab-away #nav [data-k=home]{background:#8df4dc;color:#000000}
+#remote.lab-away #nav button:not([data-k=home]){display:none}
+@media(max-height:690px){#favs{padding-bottom:8px;margin-bottom:8px}#strip img,#strip i{max-width:48px}#remote main{margin:8px auto}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 <script>
 const form=document.querySelector('form'),panel=document.querySelector('#remote'),field=document.querySelector('input'),state=document.querySelector('small');
@@ -165,10 +289,24 @@ async function send(key){
   const fastKey=fastMode&&/^(up|down|left|right|ok|back|menu|home|play|plus|minus|enter|space|erase)$/.test(key);
   const r=await post(fastKey?'fast:'+key:key,token);
   if(r.status===403){save('');show(false);state.textContent='Pair again';return}
+  if(r.status===412){await send('status');return}
   if(!r.ok){state.textContent=r.status===409?'Check Mac helper':'Try again';if(key.startsWith('text:'))el('feedback').textContent='Could not confirm delivery. Check the field and Mac helper.';return}
   if(key.startsWith('text:')){if(btoaSafe(el('message').value)===key.slice(5))el('message').value='';el('feedback').textContent='Sent. Check the selected field on the projector.'}
-  if(key==='status'){current=await r.text();show(true);syncPins()}
+  if(key==='status'){
+   current=await r.text();show(true);syncPins();
+   const away=current==='Lab background';
+   const emulator=away||current==='Aster Lab';
+   if(away)current='Aster Lab';
+   panel.classList.toggle('lab-away',away);
+   el('resume').hidden=!away;
+   el('tools').hidden=emulator;
+   for(const id of ['keyboard','picture','opt','inputbar'])el(id).hidden=emulator;
+   document.querySelector('[data-k=airplay]').textContent=emulator?'Display':'AirPlay';
+   document.querySelector('[data-k=hdmi]').textContent=emulator?'Movies':'HDMI';
+   el('forget').previousElementSibling.textContent=emulator?'Emulator preview · Use the D-pad on Aster Home.':'Keep the Mac helper awake for navigation in other apps.';
+  }
   if(key==='ok')setTimeout(syncPins,400);
+  if(current==='Aster Lab'&&key!=='status')setTimeout(ping,550);
   state.textContent=current||'Connected';
  }catch{state.textContent='Reconnecting…'}
 }
@@ -218,7 +356,7 @@ function toggle(name){
  el('typing').hidden=!type;el('keyboard').classList.toggle('active',type);
  editPins(false);if(type)el('message').focus()
 }
-el('keyboard').onclick=()=>toggle('typing');el('done').onclick=()=>toggle('');
+el('keyboard').onclick=()=>{toggle('typing');if(!el('typing').hidden)el('message').scrollIntoView({block:'center'})};el('done').onclick=()=>toggle('');
 el('change').onclick=()=>editPins(!editing);
 el('typeform').onsubmit=e=>{
  e.preventDefault();const value=el('message').value;
@@ -420,12 +558,126 @@ function optics(pic,p){
  const ref=median(central);
  return {all,ref,ratio:ref?median(edge)/ref:0,valid,good:valid>=106&&central.length>=12&&edge.length>=27&&ref>.14};
 }
+// Back camera, upright portrait JPEG. Keep maker notes local and fail closed
+// when an export strips metadata or rotates the original pixels.
+function phoneGravity(buffer){
+ try{
+  const d=new DataView(buffer);
+  if(d.getUint16(0)!==0xffd8)return null;
+  let t=2;
+  while(t+10<d.byteLength){
+   const marker=d.getUint16(t),len=d.getUint16(t+2);
+   if(marker===0xffda||len<2||t+2+len>d.byteLength)return null;
+   if(marker===0xffe1&&d.getUint32(t+4)===0x45786966)break;
+   t+=2+len;
+  }
+  const ex=new DataView(buffer,t+10,d.getUint16(t+2)-8);
+  const le=ex.getUint16(0)===0x4949;
+  function entry(view,offset,id,type,count,little=false){
+   const n=view.getUint16(offset,little);
+   if(n>512)throw Error();
+   for(let i=0;i<n;i++){
+    const p=offset+2+12*i;
+    if(view.getUint16(p,little)!==id)continue;
+    if(view.getUint16(p+2,little)!==type||(count&&view.getUint32(p+4,little)!==count))throw Error();
+    return p+8;
+   }
+   throw Error();
+  }
+  const root=ex.getUint32(4,le);
+  if(ex.getUint16(entry(ex,root,274,3,1,le),le)!==6)return null;
+  const sub=ex.getUint32(entry(ex,root,34665,4,1,le),le);
+  const mm=ex.getUint16(entry(ex,sub,41989,3,1,le),le);
+  const tag=entry(ex,sub,37500,7,0,le),offset=ex.getUint32(tag,le),length=ex.getUint32(tag-4,le);
+  if(offset+length>ex.byteLength||mm<20||mm>35)return null;
+  const m=new DataView(buffer,ex.byteOffset+offset,length);
+  if(m.getUint32(0)!==0x4170706c||m.getUint16(12)!==0x4d4d)return null;
+  const base=m.getUint32(entry(m,14,8,10,3));
+  const [x,y,z]=[base,base+8,base+16].map(p=>m.getInt32(p)/m.getInt32(p+4));
+  const g=Math.hypot(x,y,z);
+  if(!(g>.95&&g<1.05&&y<-.5))return null;
+  return {down:[x/g,-y/g,-z/g],mm,pitch:Math.asin(z/g)*180/Math.PI,roll:Math.atan2(x,-y)};
+ }catch{return null}
+}
+// The ceiling seam lies in the camera ray plane and is perpendicular to
+// gravity. Their intersection gives the horizontal axis of a vertical wall.
+function wallView(points,w,h,sensor,seam,blend=0){
+ const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+ const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+ const focal=sensor.mm*Math.hypot(w,h)/Math.hypot(36,24);
+ const ray=([x,y])=>[(x-w/2)/focal,(y-h/2)/focal,1];
+ const down=sensor.down;
+ if(dist(...seam)<w*.25)throw Error('Mark two points farther apart on the ceiling seam.');
+ const axis=cross(cross(ray(seam[0]),ray(seam[1])),down);
+ const right=axis.map(v=>v*Math.sign(axis[0])/Math.hypot(...axis));
+ const normal=cross(right,down);
+ if(!(normal[2]>.35))throw Error('Face the wall more directly and check the seam.');
+ const unit=v=>v.map(x=>x/Math.hypot(...v));
+ const view=unit(ray(project(points)(640,360)));
+ const plane=unit(normal.map((x,i)=>x*(1-blend)+view[i]*blend));
+ const horizontal=unit(cross(down,plane)),vertical=cross(plane,horizontal);
+ const flat=points.map(p=>{
+  const r=ray(p),z=dot(r,plane);
+  if(!(z>.2))throw Error('Check the wall seam or move closer to the centre.');
+  return [focal*dot(r,horizontal)/z,focal*dot(r,vertical)/z];
+ });
+ return {flat,yaw:Math.atan2(right[2],normal[2])*180/Math.PI};
+}
+function offsetFrame(m){
+ if(m.length!==23||!m.every(Number.isFinite))throw Error('Scan the wall again.');
+ const pair=i=>m.slice(i,i+2);
+ const wall=wallView([pair(6),pair(8),pair(10),pair(12)],m[0],m[1],{mm:m[2],down:m.slice(3,6)},[pair(14),pair(16)],m[18]/100);
+ return seatFrame(wall.flat,m[19]*Math.PI/180,null,m[20],m[21],m[22]);
+}
+function seatFrame(points,angle=0,panelDegrees=null,trim=0,shiftX=0,shiftY=0){
+ const valid=(p,min)=>p.every(([x,y],i)=>{
+  const [u,v]=p[(i+1)%4],[a,b]=p[(i+2)%4];
+  return (u-x)*(b-v)-(v-y)*(a-u)>=min;
+ });
+ if(!valid(points,1))throw Error('Check the order of the four corners.');
+ const toPhoto=project(points),center=toPhoto(640,360);
+ const shifted=toPhoto(640+shiftX,360+shiftY);
+ center[0]=shifted[0];center[1]=shifted[1];
+ // A straight centre line stays straight under perspective.
+ if(panelDegrees!==null){
+  const r=panelDegrees*Math.PI/180;
+  const tip=toPhoto(640+320*Math.cos(r),360+320*Math.sin(r));
+  angle=Math.atan2(tip[1]-center[1],tip[0]-center[0]);
+ }
+ const co=Math.cos(angle),si=Math.sin(angle);
+ // Invert the chart mapping at the four corners of a level 16:9 rectangle.
+ const [a,b]=toPhoto(0,0),[c,d]=toPhoto(1280,0),[e,f]=toPhoto(0,720),[g,h]=toPhoto(1280,720);
+ const dx=c-g,dy=d-h,ex=e-g,ey=f-h;
+ const det=dx*ey-dy*ex;
+ if(Math.abs(det)<1)throw Error('Check all four corners.');
+ const j=((a-c-e+g)*ey-(b-d-f+h)*ex)/det;
+ const k=((b-d-f+h)*dx-(a-c-e+g)*dy)/det;
+ function inverse(x,y){
+  const m=c-a+j*(c-x),n=e-a+k*(e-x),u=d-b+j*(d-y),v=f-b+k*(f-y);
+  const determinant=m*v-n*u;
+  return [1280*((x-a)*v-(y-b)*n)/determinant,720*((y-b)*m-(x-a)*u)/determinant];
+ }
+ let low=0,high=Math.max(dist(points[0],points[2]),dist(points[1],points[3])),best;
+ for(let step=0;step<20;step++){
+  const width=(low+high)/2;
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>inverse(center[0]+width*(co*x/2-si*y*9/32),center[1]+width*(si*x/2+co*y*9/32)));
+  corners[0][0]+=trim;
+  if(corners.every(([x,y])=>x>=10&&x<=1270&&y>=10&&y<=710)){
+   best=corners;low=width;
+  }else high=width;
+ }
+ if(!best)throw Error('Check the corner dots.');
+ const rounded=best.map(p=>p.map(Math.round));
+ if(!valid(rounded,160000))throw Error('Frame too small. Try a more central view.');
+ return rounded.flat().join(',');
+}
 function plan(p,w,h,old){
  const sides=p.map((x,i)=>dist(x,p[(i+1)%4]));
  const W=(sides[0]+sides[2])/2,H=(sides[1]+sides[3])/2;
  if(p.some(([x,y])=>x<3||x>w-4||y<3||y>h-4)||H<h*.18||W<w*.25||W/H<1.24||W/H>2.28||Math.max(Math.abs(sides[0]/sides[2]-1),Math.abs(sides[1]/sides[3]-1))>.30)throw Error('Centre the entire frame with a margin and retake the photo.');
  const angle=Math.atan2(p[1][1]-p[0][1]+p[2][1]-p[3][1],p[1][0]-p[0][0]+p[2][0]-p[3][0]);
- if(Math.abs(angle)>.18)throw Error('Level the phone and retake the photo.');
+ if(Math.abs(angle)>Math.PI/6)throw Error('Check the four dots and retake the photo upright.');
+ const rotation=Math.round(-angle*1800/Math.PI);
  const center=[0,1].map(i=>p.reduce((a,v)=>a+v[i],0)/4);
  const rotate=([x,y],a)=>[center[0]+(x-center[0])*Math.cos(a)-(y-center[1])*Math.sin(a),center[1]+(y-center[1])*Math.cos(a)+(x-center[0])*Math.sin(a)];
  let flat=p.map(x=>rotate(x,-angle));
@@ -440,8 +692,8 @@ function plan(p,w,h,old){
  let goal=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[midX+x*tw/2,midY+y*th/2]);
  let diff=goal.flat().map((v,i)=>v-flat.flat()[i]);
  let error=Math.max(...diff.map(Math.abs))/H;
- let values=old.map((v,i)=>Math.max(0,Math.min(165,v+(error<.009?0:Math.max(-28,Math.min(28,Math.round(.82*diff[i]/scale[i])))))));
- return {goal:goal.map(x=>rotate(x,angle)),values,error,ratio:W/H};
+ let values=old.map((v,i)=>Math.max(0,Math.min(Math.max(165,v),v+(error<.009?0:Math.max(-28,Math.min(28,Math.round(.82*diff[i]/scale[i])))))));
+ return {goal:goal.map(x=>rotate(x,angle)),values,error,rotation,ratio:W/H};
 }
 // TL, TR, BR, BL. Each positive offset moves that corner towards the centre.
 function trimPlan(values,edge,step){
@@ -455,8 +707,49 @@ function trimPlan(values,edge,step){
 (()=>{
 const lab=el('lab'),cv=el('preview'),cx=cv.getContext('2d'),live=el('live'),note=el('scanmsg');
 let snap=null,src=null,points=null,result=null,chosen=-1,levels='',latest=null,polling=false,locked=false,profileKey='',wasBusy=false,scanTime=null;
+let seatPending=false,sensor=null,reference='level',seam=[],seatTarget=null;
+function target(){
+ seatPending=false;seatTarget=null;
+ try{
+  if(!snap||!points)throw Error('Display changed. Show the chart again and take a new photo.');
+  // Seat preview uses only the four corners. Factory travel and optical
+  // contrast checks still gate hardware changes and sharpening separately.
+  const sides=points.map((p,i)=>dist(p,points[(i+1)%4]));
+  const ratio=(sides[0]+sides[2])/(sides[1]+sides[3]);
+  if(points.some(([x,y])=>x<3||x>cv.width-4||y<3||y>cv.height-4)||
+     Math.min(...sides)<Math.min(cv.width,cv.height)*.14||ratio<1.2||ratio>2.4||
+     sides.some((v,i)=>v>1.5*sides[(i+2)%4]))throw Error('Place all four yellow dots on the blue corners.');
+  let flat=points,angle=sensor?sensor.roll:0,info=sensor?'Using iPhone level.':'Using the photo edges. Hold the phone level.';
+  if(reference==='wall'){
+   if(seam.length!==2)throw Error('Tap '+(seam.length?'a second point far away':'one point')+' on the ceiling seam above the picture.');
+   const wall=wallView(points,cv.width,cv.height,sensor,seam);
+   flat=wall.flat;angle=0;info='Wall level · Camera about '+Math.round(Math.abs(wall.yaw))+'° off centre.';
+  }
+  const keep=reference==='keep';
+  if(keep)info='Keeping the direction of the rotated centre line.';
+  seatTarget=seatFrame(flat,angle,keep?Number(rotation.value):null);
+  el('seatStatus').textContent=info+' Preview for Aster Home only.';
+ }catch(e){el('seatStatus').textContent=e.message}
+}
+function selectReference(mode){
+ reference=mode;seam=[];el('markWall').textContent=mode==='wall'?'Restart seam marking':'Mark ceiling seam';target();plot();protect(locked);
+ note.textContent=el('seatStatus').textContent;
+ note.scrollIntoView({block:'start'});
+}
+el('photoLevel').onclick=()=>selectReference('level');
+el('keepAngle').onclick=()=>selectReference('keep');
+el('markWall').onclick=()=>selectReference('wall');
 let trimStep=2,pendingTrim=null,submitting=false,revision=0;
 const trimButtons=document.querySelectorAll('[data-edge]'),stepButtons=document.querySelectorAll('[data-step]');
+function page(id){
+ for(const b of document.querySelectorAll('[data-page]')){
+  const active=b.dataset.page===id;
+  b.setAttribute('aria-pressed',String(active));el(b.dataset.page).hidden=!active;
+ }
+ lab.scrollTop=0;
+}
+for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>page(b.dataset.page);
+el('goSaved').onclick=()=>page('saved');
 function tell(s){live.textContent=s;lab.scrollTo(0,0)}
 async function api(k){
  const r=await post('cal:'+k,token);if(!r.ok)throw Error('Start the Mac helper and reconnect the phone.');
@@ -464,53 +757,122 @@ async function api(k){
 }
 function protect(busy){
  locked=busy;
- document.querySelectorAll('#fitbox button,#fitlevel').forEach(b=>b.disabled=busy);
- for(let id of ['showchart','showgrid','storeprofile','endhome','exitlab','take','choose'])el(id).disabled=busy;
- lab.querySelectorAll('#profiles button').forEach(b=>b.disabled=busy);
- trimButtons.forEach(b=>b.disabled=busy||!latest||latest.moving);
+ el('scope').textContent=busy?'Adjusting…':!latest?'Waiting for Mac':latest.moving?'Projector moving':systemActive?'All apps · Side seat':'Aster Home';
+ el('trim').hidden=el('scanFlow').hidden=systemActive;
+ el('scanBlocked').hidden=!systemActive;
+ el('allApps').disabled=busy||!latest||latest.moving;
+ document.querySelectorAll('#offsetBox input,#offsetReset').forEach(b=>b.disabled=busy);
+ if(busy)offsetSave.disabled=true;
+ for(const id of ['rotationBox','fitbox'])el(id).hidden=systemActive;
+ if(systemActive)el('levelFrame').hidden=true;
+ el('seatPreview').hidden=el('seatSave').hidden=systemActive;
+ if(systemActive)el('seatStatus').textContent='All apps are aligned. Restore Before all apps to recalibrate.';
+ document.querySelectorAll('#fitbox button,#fitlevel,#rotationBox button,#rotation').forEach(b=>b.disabled=busy);
+ for(let id of ['showchart','showgrid','storeprofile','endhome','exitlab','take','choose','levelFrame'])el(id).disabled=busy;
+ lab.querySelectorAll('#profiles button').forEach(b=>b.disabled=busy||!!b.dataset.blocked);
+ trimButtons.forEach(b=>b.disabled=systemActive||busy||!latest||latest.moving);
  stepButtons.forEach(b=>b.disabled=busy);
- el('apply').disabled=busy||!latest||!result||!snap||latest.moving||!result.values.some((x,i)=>x!==snap.values[i]);
+ el('seatPreview').disabled=!seatTarget||busy||!snap||!latest||latest.moving;
+ el('seatSave').disabled=el('seatPreview').disabled||!seatPending;
+ el('apply').disabled=systemActive||busy||!latest||!result||!snap||latest.moving||!result.values.some((x,i)=>x!==snap.values[i]);
 }
 const fit=el('fitlevel'),sizes=document.querySelectorAll('#fitsizes button');
-let fitSerial=Promise.resolve(),generation=0;
+let fitSerial=Promise.resolve(),generation=0,zoom=null,fitTouched=false,session=0;
+function updateZoom(z){
+ const next=Number.isInteger(z)&&z>=80&&z<=100?z:null;
+ if(next!==zoom){
+  zoom=next;generation++;
+  if(fitTouched)el('fitstatus').textContent='Factory zoom changed. Check the size and preview again.';
+ }
+ fitDisplay();
+}
 function fitDisplay(){
- const n=Number(fit.value);
- el('fitframe').style.width=n+'%';el('fitpct').textContent=n+'%';
- el('fitdim').textContent=Math.round(1280*n/100)+' × '+Math.round(720*n/100);
- el('fitinfo').textContent=((100-n)/2)+'% margin per side · '+Number((n*n/100).toFixed(1))+'% picture area';
- sizes.forEach(b=>b.setAttribute('aria-pressed',String(parseInt(b.textContent)===n)));
+ const n=Number(fit.value),max=zoom??100;
+ const radians=Math.abs(Number(rotation.value))*Math.PI/180;
+ const limit=100/(Math.cos(radians)+16/9*Math.sin(radians));
+ const combined=+(max*Math.min(n,limit)/100).toFixed(1);
+ el('fitframe').style.width=combined+'%';el('fitframe').style.transform='rotate('+rotation.value+'deg)';el('fitpct').textContent=combined+'%';
+ el('fitdim').textContent=zoom===null?'Aster only':'Estimated width';
+ fit.setAttribute('aria-valuetext',combined+'% '+(zoom===null?'in Aster':'estimated width'));
+ el('fitinfo').textContent=zoom===null?'Factory zoom unknown. This adjusts Aster only.':
+   'Factory '+zoom+'% × Aster '+n+'%'+(zoom<100&&n<100?' · Both layers shrink the picture.':'');
+ if(n>limit)el('fitinfo').textContent='Rotation limits the visible width to '+combined+'%.';
+ const presets=[85,90,95,100].map(percent=>Math.round(max*percent/100));
+ // Prefer round effective widths where the factory setting makes them reachable.
+ if(max%5===0&&max>=90){presets[1]=max-10;presets[2]=max-5}
+ sizes.forEach((b,i)=>{
+  const t=presets[i];b.hidden=t===undefined;if(b.hidden)return;
+  b.textContent=t+'%';b.dataset.scale=String(Math.min(100,Math.max(85,Math.round(t*100/max))));
+  b.setAttribute('aria-pressed',String(n===Number(b.dataset.scale)));
+ });
+}
+async function loadFit(){
+ const opened=++session;
+ generation++;fitTouched=false;zoom=null;fit.value=100;fitDisplay();
+ el('fitstatus').textContent='Checking saved Aster size…';
+ try{
+  const r=await post('fit:read',token),v=Number(await r.text());
+  if(session!==opened||fitTouched||lab.hidden)return;
+  if(!r.ok||!Number.isInteger(v)||v<85||v>100)throw Error();
+  fit.value=v;fitDisplay();el('fitstatus').textContent='Saved Aster size '+v+'%. Preview before saving a change.';
+ }catch{if(session===opened&&!fitTouched)el('fitstatus').textContent='Could not read the saved size. Preview before saving.'}
 }
 function fitRequest(action){
  if(locked)return;
- const n=Number(fit.value),seq=++generation;
+ fitTouched=true;
+ const n=Number(fit.value),seq=++generation,expected=zoom;
  fitDisplay();
  fitSerial=fitSerial.then(async()=>{
   if(seq!==generation||locked||lab.hidden)return;
   const k=action==='zoom'?'fit:zoom':'fit:'+action+':'+n;
+  if(expected!==null&&(action==='save'||action==='movie')){
+   const check=await post('picture:zoom',token);
+   const actual=check.ok?(await check.json()).zoom:null;
+   if(seq!==generation||locked||lab.hidden)return;
+   if(actual!==expected){updateZoom(actual);return}
+  }
   const r=await post(k,token);
   if(!r.ok)throw Error();
+  if(seq!==generation)return;
   if(action==='zoom'||action==='movie'){lab.hidden=true;clear();return}
-  el('fitstatus').textContent=action==='save'?'Saved '+n+'% for Aster. Video size is separate.':'Previewing '+n+'%. Press Back on the projector to cancel.';
- }).catch(()=>el('fitstatus').textContent='Open Aster OS 6.0 Home on the projector and try again.');
+  el('fitstatus').textContent=action==='save'?'Saved '+n+'% in Aster. Other apps keep their own scale.':'Previewing '+n+'% in Aster. Press Back to cancel.';
+ }).catch(()=>el('fitstatus').textContent='Check the Mac helper and open Aster Home, then try again.');
 }
-fit.oninput=fitDisplay;fit.onchange=()=>fitRequest('preview');
-sizes.forEach(b=>b.onclick=()=>{fit.value=parseInt(b.textContent);fitRequest('preview')});
+fit.oninput=()=>{fitTouched=true;fitDisplay()};fit.onchange=()=>fitRequest('preview');
+sizes.forEach(b=>b.onclick=()=>{fit.value=b.dataset.scale;fitRequest('preview')});
 el('fitpreview').onclick=()=>fitRequest('preview');
 el('fitsave').onclick=()=>fitRequest('save');
 el('fitmovie').onclick=()=>fitRequest('movie');
 el('fitzoom').onclick=()=>fitRequest('zoom');
 el('fitbox').ontoggle=fitDisplay;
 function clear(){
+ el('upload').hidden=true;
+ sensor=null;seam=[];reference='level';seatTarget=null;el('capture').hidden=false;
+ seatPending=false;
+ el('angleChoice').hidden=true;
  src=null;points=null;result=null;snap=null;levels='';el('review').hidden=true;
  cv.width=1;cv.height=1;note.textContent='';
 }
 function list(db,t){
- const key=JSON.stringify(db)+t.map(x=>Math.round(x*2)).join('/');
+ const key=JSON.stringify([db,latest?.display,latest?.values])+t.map(x=>Math.round(x*2)).join('/');
  if(key===profileKey)return;profileKey=key;el('profiles').replaceChildren();
  for(const [id,z] of Object.entries(db)){
   let row=document.createElement('section'),name=document.createElement('div'),meta=document.createElement('small'),restore=document.createElement('button');
-  name.textContent=z.name;meta.textContent=z.tilt?'Tilt difference '+dist(t,z.tilt).toFixed(1)+'°':'Protected original';
-  if(z.detail)meta.textContent+=' · Text tuned';name.append(meta);restore.textContent=id==='undo'?'Undo':'Restore';
+  name.textContent=z.name+(z.seat?' · '+z.seat:'');meta.textContent=z.tilt?'Tilt difference '+dist(t,z.tilt).toFixed(1)+'°':'Protected original';
+  const d=z.display;
+  const mismatch=d&&Object.keys(d).some(k=>d[k]!=null&&d[k]!==latest?.display?.[k]);
+  if(mismatch){
+   meta.textContent+=' · Display settings differ';
+   restore.dataset.blocked='true';
+  }
+  if(d){
+   const tags=[d.zoom?d.zoom+'% factory':'Zoom unknown',d.aspect||'Ratio unknown',d.panel!=null?'Mode '+d.panel:'Mode unknown',d.auto==null?'Auto unknown':d.auto?'Auto on':'Auto off'];
+   if(mismatch)meta.textContent+=' · '+tags.join(' · ');
+  }else meta.textContent+=' · Older profile. Check zoom and orientation first.';
+  if(z.detail)meta.textContent+=' · Text tuned';name.append(meta);const current=z.values.join()===latest.values.join()&&!mismatch;
+  restore.textContent=current&&id==='allapps'?'Active':current&&!z.detail?'Matches':id==='undo'?'Undo':'Restore';
+  if(current&&(!z.detail||id==='allapps'))restore.dataset.blocked='true';
+  if(id==='beforeapps'&&!mismatch)meta.textContent='Return to Home-only correction';
   restore.onclick=()=>{if(confirm('Restore '+z.name+' on the projector?'))operation('restore:'+id)};
   row.append(name,restore);
   if(id.length===12){let del=document.createElement('button');del.textContent='×';del.className='remove';del.onclick=()=>{if(confirm('Delete '+z.name+'?'))operation('del:'+id)};row.append(del)}
@@ -524,9 +886,9 @@ async function watch(){
   let s=await api('read');
   if(started!==revision||lab.hidden)return;
   if(s.busy){wasBusy=true;live.textContent=s.message;protect(true);return}
-  latest=s;
+  latest=s;updateZoom(s.display?.zoom);
   if(wasBusy)scanTime=s;
-  if(wasBusy||live.dataset.lost||live.textContent.startsWith('Checking')){live.textContent=s.message;delete live.dataset.lost}
+  if(wasBusy||live.dataset.lost||live.textContent.startsWith('Checking')||live.textContent.startsWith('Connecting')){live.textContent=s.message==='Ready'?'':s.message;delete live.dataset.lost}
   wasBusy=false;
   if(pendingTrim){
    const target=pendingTrim;pendingTrim=null;scanTime=null;
@@ -538,11 +900,11 @@ async function watch(){
   }
   el('pitch').textContent=s.tilt[0]+'°';el('roll').textContent=s.tilt[1]+'°';el('still').textContent=s.moving?'Moving':'Stable';
   const near=Object.entries(s.profiles).filter(([id,v])=>id.length===12&&v.tilt).map(([,v])=>v).sort((a,b)=>dist(a.tilt,s.tilt)-dist(b.tilt,s.tilt))[0];
-  el('motion').textContent=s.moving?'Movement detected. Wait for the projector to settle.':near&&dist(near.tilt,s.tilt)<1?'Similar tilt to “'+near.name+'”. Check wall and distance.':'Tilt is measured at the projector. Check the grid from your seat.';
-  list(s.profiles,s.tilt);
-  if(snap&&(dist(snap.tilt,s.tilt)>.8||s.values.join()!=snap.values.join())){result=null;snap=null;note.textContent='Position or offsets changed. Retake the photo.'}
+  el('motion').textContent=s.display?.auto===true?'Auto keystone reported on. Switch to manual before adjusting corners.':s.moving?'Movement detected. Wait for the projector to settle.':near&&dist(near.tilt,s.tilt)<1?'Similar tilt to “'+near.name+'”. Check wall and distance.':'Tilt is measured at the projector. Check the grid from your seat.';
+  syncSystem(s);list(s.profiles,s.tilt);
+  if(snap&&(snap.stamp!==s.stamp||dist(snap.tilt,s.tilt)>.8||s.values.join()!=snap.values.join())){result=null;snap=null;target();plot();note.textContent='Position or display settings changed. Show the chart again.'}
   protect(false);
- }catch(e){if(started===revision){live.dataset.lost='1';live.textContent=e.message;latest=null;protect(locked);el('exitlab').disabled=false}}
+ }catch(e){if(started===revision){live.dataset.lost='1';live.textContent=e.message;latest=null;updateZoom(null);protect(locked);el('exitlab').disabled=false}}
  finally{polling=false}
 }
 async function operation(key,trimTarget=null){
@@ -550,7 +912,7 @@ async function operation(key,trimTarget=null){
  submitting=true;revision++;
  try{
   protect(true);let a=await api(key);tell(a.message);
-  if(a.busy){pendingTrim=trimTarget;clear();scanTime=null;wasBusy=true;protect(true)}else{protect(false);if(key.startsWith('save:'))el('pname').value=''}
+  if(a.busy){pendingTrim=trimTarget;clear();scanTime=null;wasBusy=true;protect(true)}else{protect(false);if(key.startsWith('save:')){el('pname').value='';el('seat').value=''}}
  }catch(e){tell(e.message);protect(false)}finally{submitting=false}
  await watch()
 }
@@ -564,21 +926,112 @@ trimButtons.forEach(b=>b.onclick=()=>{
   const s=latest,edge=b.dataset.edge,target=trimPlan(s.values,edge,trimStep);
   const delta=Math.max(...target.map((v,i)=>v-s.values[i]));
   if(!confirm('Shorten the '+edge+' edge by moving each end inward '+delta+' step'+(delta===1?'':'s')+'? Leave the projector still until the grid returns.'))return;
-  operation('apply:'+s.values.join()+':'+target.join()+':'+s.tilt.join(),target);
+  operation('apply:'+s.values.join()+':'+target.join()+':'+s.tilt.join()+(s.stamp?':'+s.stamp:''),target);
  }catch(e){el('trimnote').textContent=e.message}
 });
-el('opt').onclick=()=>{liveOff();scanTime=null;lab.hidden=false;lab.scrollTop=0;watch()};
+let baseline=null,offsetSeq=0,offsetQueue=Promise.resolve(),systemModel='',systemActive=false;
+function syncSystem(s){
+ const app=s.profiles?.allapps,base=s.profiles?.beforeapps;
+ const active=app?.values?.join()===s.values.join();
+ const available=app?.model&&base&&(active||base.values.join()===s.values.join());
+ const model=available?app.model:'';
+ if(model===systemModel&&active===systemActive)return;
+ systemModel=model;systemActive=active;
+ el('allApps').hidden=!model;
+ el('offsetSave').hidden=active;
+ el('scopeHint').textContent=active?'Adjust the outline, then apply. The projector will briefly show its blue settings screen.':'Release to preview on Aster Home. Moving the picture can reduce its size.';
+ if(model){
+  ++offsetSeq;
+  const m=model.split(',').map(Number);
+  offsetFrame(m);baseline=m;restoreOffsets();
+  el('offsetBox').hidden=false;offsetStatus.textContent='';
+ }else loadOffsets();
+}
+function selectedModel(){
+ const m=baseline.slice();
+ offsetInputs.forEach((b,i)=>m[[18,21,22][i]]=Number(b.value));
+ return m;
+}
+el('allApps').onclick=()=>{
+ if(locked||!latest||latest.moving||!systemModel||!baseline)return;
+ try{
+  const m=selectedModel(),coords=offsetFrame(m);
+  if(!confirm('Change the projector for all apps? Leave the remote untouched until the grid returns. Undo is under Saved positions.'))return;
+  operation('system:'+latest.values.join()+':'+coords+':'+m.join()+':'+latest.stamp);
+ }catch(e){offsetStatus.textContent=e.message}
+};
+const offsetInputs=['blend','shiftX','shiftY'].map(el);
+const offsetSave=el('offsetSave'),offsetStatus=el('offsetStatus');
+function offsetLabels(){
+ offsetSave.disabled=true;offsetSeq++;
+ offsetInputs.forEach((b,i)=>{
+  const n=Number(b.value),value=!i?n+'%':!n?'Centred':Math.abs(n)+' px '+(i===1?(n<0?'left':'right'):(n<0?'up':'down'));
+  el(b.id+'Label').textContent=value;b.setAttribute('aria-valuetext',value);
+ });
+ if(!baseline)return;
+ try{
+  const pts=offsetFrame(selectedModel()).split(',').map(Number);
+  const corners=[0,2,4,6].map(i=>pts.slice(i,i+2));
+  const warp=project(corners);
+  el('frameShape').setAttribute('d','M'+corners.join(' L')+' Z');
+  el('frameLines').setAttribute('d','M'+warp(0,360)+' L'+warp(1280,360)+' M'+warp(640,0)+' L'+warp(640,720));
+ }catch(e){offsetStatus.textContent=e.message}
+}
+function restoreOffsets(){
+ offsetInputs.forEach((b,i)=>b.value=baseline[[18,21,22][i]]);
+ offsetLabels();
+}
+async function loadOffsets(){
+ if(systemModel){restoreOffsets();return}
+ const seq=++offsetSeq;
+ el('offsetBox').hidden=true;
+ try{
+  const r=await post('frame:read',token);
+  if(!r.ok)return;
+  const m=(await r.text()).split(',').map(Number);
+  if(seq!==offsetSeq||lab.hidden)return;
+  offsetFrame(m);baseline=m;restoreOffsets();offsetStatus.textContent='';
+  el('offsetBox').hidden=false;
+ }catch{}
+}
+function offsetPreview(){
+ if(!baseline||locked)return;
+ const seq=++offsetSeq,m=selectedModel();
+ if(systemActive){offsetStatus.textContent=m.join()===baseline.join()?'':'Changes ready to apply.';return}
+ offsetSave.disabled=true;
+ offsetQueue=offsetQueue.then(async()=>{
+  if(seq!==offsetSeq||lab.hidden||locked)return;
+  const frame=offsetFrame(m);
+  const r=await post('frame:preview:'+frame+':'+m.join(','),token);
+  if(!r.ok)throw Error('Open Aster Home and try again.');
+  if(seq!==offsetSeq||lab.hidden)return;
+  seatPending=false;protect(locked);
+  offsetSave.disabled=false;offsetStatus.textContent='Check the grid. Back cancels.';
+ }).catch(e=>{if(seq===offsetSeq)offsetStatus.textContent=e.message});
+}
+offsetInputs.forEach(b=>{b.oninput=offsetLabels;b.onchange=offsetPreview});
+el('offsetReset').onclick=()=>{restoreOffsets();offsetPreview()};
+offsetSave.onclick=async()=>{
+ if(locked||offsetSave.disabled)return;
+ offsetSave.disabled=true;
+ try{
+  if(!(await post('frame:save',token)).ok)throw Error();
+  await loadOffsets();offsetStatus.textContent='Saved for Aster Home.';
+ }catch{offsetStatus.textContent='Preview again before saving.'}
+};
+el('opt').onclick=()=>{page('adjust');el('upload').hidden=true;clear();liveOff();loadOffsets();scanTime=null;lab.hidden=false;lab.scrollTop=0;latest=null;loadFit();turn('read');watch()};
 el('exitlab').onclick=()=>{lab.hidden=true;clear();ping()};
 el('endhome').onclick=()=>{lab.hidden=true;clear();enqueue('home')};
 el('showchart').onclick=async()=>{try{
  let a=await api('read');if(a.busy||a.moving)throw Error('Wait until stable.');
  let r=await post('chart',token);if(!r.ok)throw Error('Start the Mac helper and open Aster.');
- clear();scanTime=a;tell('Chart requested. Wait until it appears, then take a photo.');
+ clear();el('upload').hidden=false;scanTime=a;tell('Chart requested. Wait until it appears, then take a photo.');
 }catch(e){tell(e.message)}};
-el('showgrid').onclick=()=>{scanTime=null;clear();el('trim').open=true;enqueue('grid')};
-el('storeprofile').onclick=()=>{let name=el('pname').value.trim();if(!name)return tell('Enter a profile name first.');operation('save:'+Array.from(new TextEncoder().encode(name),x=>x.toString(16).padStart(2,'0')).join(''))};
-el('discard').onclick=clear;
-el('apply').onclick=()=>{if(snap&&result&&!locked&&confirm('Apply this pass? Keep the projector still. Do not press any remote keys until verification finishes.'))operation('apply:'+snap.values.join()+':'+result.values.join()+':'+snap.tilt.join())};
+el('showgrid').onclick=()=>{scanTime=null;clear();el('trim').open=!systemActive;enqueue('grid');tell('Check the white border from your seat.')};
+el('storeprofile').onclick=()=>{let name=el('pname').value.trim();if(!name)return tell('Enter a profile name first.');const hex=x=>Array.from(new TextEncoder().encode(x),v=>v.toString(16).padStart(2,'0')).join('');
+ const seat=el('seat').value.trim();operation('save:'+hex(name)+(seat?':'+hex(seat):''))};
+el('discard').onclick=()=>{clear();el('upload').hidden=!scanTime;page('scan')};
+el('apply').onclick=()=>{if(snap&&result&&!locked&&confirm('Apply this pass? Keep the projector still. Do not press any remote keys until verification finishes.'))operation('apply:'+snap.values.join()+':'+result.values.join()+':'+snap.tilt.join()+(snap.stamp?':'+snap.stamp:''))};
 async function setDetail(str){try{let r=await post('detail:'+str,token);if(!r.ok)throw Error('Not applied');enqueue('home');tell(str?'Enhanced Aster text on Home. Tap Original text to compare.':'Original Aster text on Home.')}catch(e){tell(e.message)}}
 el('boost').onclick=()=>{if(levels)setDetail(levels)};
 el('raw').onclick=el('resettext').onclick=()=>setDetail('');
@@ -588,31 +1041,118 @@ function plot(){
  cx.putImageData(src,0,0);
  const line=(p,col,dash)=>{cx.beginPath();p.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.strokeStyle=col;cx.lineWidth=cv.width/240;cx.setLineDash(dash);cx.stroke()};
  line(points,'#56ffda',[]);
- if(result)line(result.goal,'#ffcb75',[cv.width/55,cv.width/90]);
+ if(seatTarget){
+  const frame=seatTarget.split(',').map(Number),warp=project(points);
+  line([0,2,4,6].map(i=>warp(frame[i],frame[i+1])),'#ffcb75',[cv.width/55,cv.width/90]);
+ }
+ if(seam.length===2)line(seam,'white',[]);
+ for(const [x,y] of seam){cx.fillStyle='white';cx.fillRect(x-cv.width*.018,y-cv.width*.018,cv.width*.036,cv.width*.036)}
  for(let [x,y] of points){cx.beginPath();cx.arc(x,y,cv.width*.019,0,Math.PI*2);cx.fillStyle='#ffce85';cx.fill();cx.setLineDash([]);cx.lineWidth=3;cx.strokeStyle='#021526';cx.stroke()}
 }
+const rotation=el('rotation'),turnStatus=el('turnStatus');
+let turnVersion=0,turnQueue=Promise.resolve();
+function turnLabel(){
+ const degrees=Number(rotation.value);
+ el('rotationValue').textContent=(degrees>0?'+':'')+degrees+'°';
+ el('keepAngle').textContent='Keep angle '+el('rotationValue').textContent;
+ if(snap&&reference==='keep'){target();plot();protect(locked)}
+ fitDisplay();
+}
+function turn(action,angle=Math.round(Number(rotation.value)*10)){
+ if(locked)return;
+ const revision=++turnVersion;
+ if(action!=='read'){rotation.value=angle/10;turnLabel()}
+ turnQueue=turnQueue.then(async()=>{
+  if(revision!==turnVersion||lab.hidden)return;
+  const reply=await post('rotate:'+action+(action==='read'?'':':'+angle),token);
+  if(!reply.ok)throw Error();
+  if(revision!==turnVersion||lab.hidden)return;
+  if(action==='read'){
+   const saved=Number(await reply.text());
+   if(revision!==turnVersion||lab.hidden)return;
+   if(!Number.isInteger(saved)||Math.abs(saved)>250)throw Error();
+   rotation.value=saved/10;turnLabel();
+   turnStatus.textContent='Saved angle '+el('rotationValue').textContent+'. Preview before saving a change.';
+  }else{
+   clear();scanTime=null
+   turnStatus.textContent=action==='save'?'Saved '+el('rotationValue').textContent+' for Aster.':'Check the grid from your seat. Save here or press Back on the remote to cancel.';
+  }
+ }).catch(()=>{turnStatus.textContent='Open Aster Home and try again.'});
+}
+rotation.oninput=turnLabel;
+rotation.onchange=()=>turn('preview');
+el('turnLeft').onclick=()=>turn('preview',Math.max(-250,Math.round(rotation.value*10)-5));
+el('turnRight').onclick=()=>turn('preview',Math.min(250,Math.round(rotation.value*10)+5));
+el('turnZero').onclick=()=>turn('preview',0);
+el('turnPreview').onclick=()=>turn('preview');
+el('turnSave').onclick=()=>turn('save');
+el('levelFrame').onclick=()=>{
+ if(!result||locked)return;
+ const angle=result.rotation;
+ el('rotationBox').open=true;
+ el('rotationBox').scrollIntoView({block:'start'});
+ turn('preview',angle);
+};
+el('seatPreview').onclick=async()=>{
+ if(!snap||!seatTarget||locked)return;
+ seatPending=false;protect(locked);
+ try{
+  const frame=seatTarget;if(!frame)return;
+  const model=reference==='wall'?[cv.width,cv.height,sensor.mm,...sensor.down,...points.flat(),...seam.flat(),0,0,0,0,0].map(x=>Number(x.toFixed(7))).join(','):'';
+  offsetLabels();
+  const reply=await post('frame:preview:'+frame+(model?':'+model:''),token);
+  if(!reply.ok)throw Error('Check the dots and open Aster Home.');
+  if(frame!==seatTarget||!snap)return;
+  seatPending=true;
+  el('seatStatus').textContent='Check the frame from your seat. Save for Aster or press Back to cancel.';
+ }catch(e){el('seatStatus').textContent=e.message}
+ protect(locked);
+};
+el('seatSave').onclick=async()=>{
+ if(!seatPending||locked||!snap)return;
+ try{
+  const reply=await post('frame:save',token);
+  if(!reply.ok)throw Error('Preview the frame again.');
+  clear();scanTime=null;tell('Saved seat alignment for Aster.');loadOffsets();
+ }catch(e){el('seatStatus').textContent=e.message}
+};
 function analyze(){
+ seatPending=false;
+ el('seatStatus').textContent='Use a level photo from your seat. This adjusts Aster Home only.';
  result=null;levels='';el('boost').disabled=true;el('stats').textContent='';el('steps').textContent='';el('detailtext').textContent='';el('heat').hidden=true;
  try{
+  el('angleChoice').hidden=true;
   if(!snap)throw Error('Take a new photo.');
-  const candidate=plan(points,cv.width,cv.height,snap.values),o=optics(src,points);
+  const candidate=plan(points,cv.width,cv.height,snap.values);
+  if(Math.abs(candidate.rotation)>10){
+   const side=candidate.rotation>0?'right':'left';
+   el('angleChoice').hidden=false;
+   el('angleHint').textContent='The '+side+' side is high. If your phone was level, preview a '+Math.abs(candidate.rotation/10)+'° '+(candidate.rotation>0?'clockwise':'counterclockwise')+' turn in Aster.';
+   el('levelFrame').hidden=Math.abs(candidate.rotation)>250;
+   if(el('levelFrame').hidden)el('angleHint').textContent='The slope exceeds 25°. Adjust the projector and rescan.';
+  }
+  const o=optics(src,points);
   if(!o.good)throw Error('Chart not clear enough. Adjust the dots or fill more of the photo with the test chart.');
-  note.textContent='Chart detected. Check all four dots before applying.';
+  note.textContent='Drag the yellow dots only if they miss a blue corner.';
   result=candidate;
   el('stats').textContent='Aspect '+result.ratio.toFixed(3)+' · Corner error '+(result.error*100).toFixed(1)+'% of height';
   el('steps').textContent=result.error<.009?'Aligned in this photo. Check the test grid from your seat.':result.values.every((v,i)=>v===snap.values[i])?'At adjustment limit. Re-centre the projector.':'Proposed offsets clockwise from top left: '+[0,2,4,6].map(i=>result.values.slice(i,i+2).join(', ')).join('  /  ');
   const ctx=el('heat').getContext('2d');el('heat').hidden=false;
   o.all.forEach((score,i)=>{
    const k=score?Math.min(1,score/o.ref):0;
-   ctx.fillStyle=score?'rgb('+Math.round(252-143*k)+','+Math.round(135+95*k)+','+Math.round(74+131*k)+')':'#374157';
+   ctx.fillStyle=score?'rgb('+Math.round(252-143*k)+','+Math.round(135+95*k)+','+Math.round(74+131*k)+')':'#474747';
    ctx.fillRect(i%16*30,Math.floor(i/16)*30,28,28);
    levels+=score?Math.min(8,Math.round((1-k)*12)):'0'
   });
   const edgeTip=o.ratio>0&&o.ratio<.8?' Edges look softer. Compare 90% and 95% in SmartFit before saving.':'';
   el('detailtext').textContent=o.valid+' / 144 regions measured. Edge contrast is '+Math.round(o.ratio*100)+'% of centre in this photo. Camera focus and exposure affect this estimate.'+edgeTip;
   el('boost').disabled=false;
- }catch(e){note.textContent=e.message}
- plot();protect(locked)
+ }catch(e){
+  note.textContent=e.message;el('angleChoice').hidden=true;
+  el('steps').textContent='Factory adjustment unavailable. '+e.message;
+ }
+ target();plot();protect(locked);
+ if(!result)note.textContent=el('seatStatus').textContent;
 }
 for(let id of ['choose','take'])el(id).onchange=async e=>{
  let file=e.target.files[0];if(!file)return;e.target.value='';
@@ -622,19 +1162,32 @@ for(let id of ['choose','take'])el(id).onchange=async e=>{
   const scale=Math.min(1,1920/Math.max(img.naturalWidth,img.naturalHeight));
   cv.width=Math.round(img.naturalWidth*scale);cv.height=Math.round(img.naturalHeight*scale);
   cx.drawImage(img,0,0,cv.width,cv.height);
+  if(cv.height>cv.width&&Math.abs(cv.width/cv.height-.75)<.005)
+   sensor=phoneGravity(await file.slice(0,262144).arrayBuffer());
+  el('phonePose').textContent=sensor?'iPhone · Pitch '+sensor.pitch.toFixed(1)+'° · Roll '+Math.abs(sensor.roll*180/Math.PI).toFixed(1)+'°':'No sensor data. For wall level, choose an original upright iPhone JPEG at 1×.';
+  el('markWall').textContent='Mark ceiling seam';el('markWall').hidden=!sensor;
   src=cx.getImageData(0,0,cv.width,cv.height);
   let a=await api('read');if(a.busy||a.moving)throw Error('Wait until stable, then take a new photo.');
+  if(a.display?.aspect&&a.display.aspect!=='16:9')throw Error('The camera chart needs 16:9. Check the factory aspect ratio first.');
   if(!scanTime)throw Error('Tap Show chart first and take a current photo.');
-  if(scanTime&&(dist(scanTime.tilt,a.tilt)>.8||scanTime.values.join()!=a.values.join())){scanTime=null;throw Error('Settings or tilt changed. Show the chart again.')}
+  if(scanTime&&(scanTime.stamp!==a.stamp||dist(scanTime.tilt,a.tilt)>.8||scanTime.values.join()!=a.values.join())){scanTime=null;throw Error('Settings or tilt changed. Show the chart again.')}
   snap=a;
   points=detect(src)||[[.1,.18],[.9,.18],[.9,.82],[.1,.82]].map(([x,y])=>[x*cv.width,y*cv.height]);
-  el('review').hidden=false;analyze();note.scrollIntoView({block:'center'})
- }catch(ex){note.textContent=ex.message||'Try another photo.'}
+  el('capture').hidden=true;el('review').hidden=false;analyze();note.scrollIntoView({block:'center'})
+ }catch(ex){el('upload').hidden=!scanTime;note.textContent=ex.message||'Try another photo.'}
  finally{URL.revokeObjectURL(u)}
 };
 function xy(e){let r=cv.getBoundingClientRect();return [Math.max(0,Math.min(cv.width-1,(e.clientX-r.left)*cv.width/r.width)),Math.max(0,Math.min(cv.height-1,(e.clientY-r.top)*cv.height/r.height))]}
-cv.onpointerdown=e=>{if(!points)return;let a=xy(e),ds=points.map(p=>dist(p,a));chosen=ds.indexOf(Math.min(...ds));cv.setPointerCapture(e.pointerId)};
+cv.onpointerdown=e=>{if(!points||locked)return;
+ if(reference==='wall'&&seam.length===2)return;
+ if(reference==='wall'&&seam.length<2){
+  seam.push(xy(e));target();plot();protect(locked);
+  note.textContent=el('seatStatus').textContent;if(seam.length===2)el('seatPreview').scrollIntoView({block:'nearest'});return;
+ }
+ let a=xy(e),ds=points.map(p=>dist(p,a));
+ if(Math.min(...ds)>cv.width*28/cv.getBoundingClientRect().width)return;
+ seatPending=false;seatTarget=null;protect(locked);chosen=ds.indexOf(Math.min(...ds));cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(chosen<0||!src)return;points[chosen]=xy(e);result=null;plot()};
-cv.onpointerup=cv.onpointercancel=()=>{chosen=-1;if(src)analyze()};
+cv.onpointerup=cv.onpointercancel=()=>{if(chosen<0)return;chosen=-1;if(src)analyze()};
 })();
 </script>

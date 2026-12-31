@@ -7,7 +7,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=requ
  const errors=[];p.on('pageerror',e=>errors.push(e.message));let confirm=false,dialog;
  p.on('dialog',d=>{dialog=d.message();return confirm?d.accept():d.dismiss()});
  const log=[],v=[30,114,85,165,3,152,9,57];
- let levels=[50,60,47,50,32,85];let pending=0,moving=false,applied=false;
+ let mode='Full remote';let levels=[50,60,47,50,32,85];let pending=0,moving=false,applied=false;
  let changed=false;const pins=JSON.parse(fs.readFileSync('work/gallery/favorites.json')); const html=fs.readFileSync('outputs/Aster/assets/direct.html','utf8');
  await p.route('**/*',async r=>{
     const key=r.request().postData();if(!key)return r.fulfill({body:html,contentType:'text/html'});
@@ -18,7 +18,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=requ
     if(key==='slots')reply=['YouTube','Play Store','CastBay','Files'];if(key.startsWith('favorites:')){
     const version=changed?'bb':'aa';if(key==='favorites:'+version)return r.fulfill({status:204});
     const rows=pins.slice();if(changed)rows[4]=['Movies',rows[2][1]];reply=[version,rows];
-    }if(key==='status')reply='Full remote';
+    }if(key==='status')reply=mode; if(key==='up'&&mode==='Lab background')return r.fulfill({status:412});
     if(key.startsWith('cal:apply:')){pending=1;applied=true;reply={busy:true,message:'Opening manual correction…'}}
     if(key==='cal:read'){
      if(pending>0){pending--;reply={busy:true,message:'Adjusting top right…'}}
@@ -35,6 +35,18 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=requ
  assert.equal(await p.locator('#strip img').count(),4);
  await p.waitForFunction(()=>[...document.querySelectorAll('#strip img')].every(x=>x.naturalWidth===96));
 
+for (const [width,height] of [[320,568],[393,780],[430,932]]){
+ await p.setViewportSize({width,height});
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#media').getBoundingClientRect().bottom<=innerHeight));
+ if(width===393)await snap('polish',true);
+}
+await p.setViewportSize({width:393,height:780});
+mode='Aster Lab';await p.evaluate(()=>ping());await p.waitForSelector('#inputbar',{state:'hidden'});
+assert.equal(await p.textContent('[data-k=hdmi]'),'Movies');
+mode='Lab background';await tap('[data-k=up]');await p.waitForSelector('#resume');
+assert(await p.locator('main').isHidden());assert(await p.locator('#media').isVisible());
+mode='Aster Lab';await tap('[data-k=home]');await p.waitForSelector('main');
+mode='Full remote';await p.evaluate(()=>ping());await p.waitForSelector('#inputbar');
 await tap('#picture');await p.waitForSelector('#pqRows input');await p.setViewportSize({width:393,height:1220});await snap('picture');await p.setViewportSize({width:393,height:780});
 await p.locator('#pqRows input').first().evaluate(x=>{x.value=37;x.dispatchEvent(new Event('change'))});
 await tap('#exitPQ');await tap('#picture');assert(await p.locator('#pqRows input').first().isDisabled());await p.waitForFunction(()=>document.getElementById('pqStatus').innerText.includes('verified'));
