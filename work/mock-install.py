@@ -8,7 +8,7 @@ case "$*" in
 "shell getprop ro.product.model") echo MODEL;;
 "shell pm path local.aster.tv") echo package:unit;;
 "shell dumpsys window") echo 'mCurrentFocus local.aster.tv/local.aster.tv.Home';;
-"shell dumpsys package local.aster.tv") echo 'versionName=6.8';;
+"shell dumpsys package local.aster.tv") echo 'versionName=6.12';;
 "shell getprop | grep persist.display.keystone_") for i in 1 2 3 4 5 6 7 8; do echo "keystone_$i"; done;;
 "install -r Aster.apk") echo 'simulated install';;
 "shell am start "*) echo 'simulated launch';;

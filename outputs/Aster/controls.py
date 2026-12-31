@@ -108,3 +108,29 @@ def typing(text):
         key,shift=pairs[c]
         out.extend([[1,shift,0,key,0,0,0,0,0],[1]+[0]*8])
     return out
+
+
+class ProjectorPower:
+    """One confirmed Android shutdown request. Never toggle or auto-retry."""
+    def __init__(self,adb):
+        self.adb=adb
+        self.until=0
+
+    def request(self):
+        if time.monotonic()<self.until:return False
+        try:
+            model=subprocess.check_output(self.adb+['shell','getprop','ro.product.model'],timeout=2)
+            if model.strip()!=b'HY300':return False
+            self.until=time.monotonic()+15
+            # svc waits for system shutdown. Allow the relay to report
+            # dispatch before the projector drops its Wi-Fi connection.
+            task=subprocess.Popen(self.adb+['shell','svc','power','shutdown'],
+                                  stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            try:
+                return task.wait(timeout=.35)==0
+            except subprocess.TimeoutExpired:
+                import threading
+                threading.Thread(target=task.wait,daemon=True).start()
+                return True
+        except (OSError,subprocess.SubprocessError):
+            return False

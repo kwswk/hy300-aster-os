@@ -16,7 +16,7 @@ before="$(device shell 'getprop | grep persist.display.keystone_' | sort)"
 [[ "$(echo "$before" | grep -c keystone_)" == 8 ]] || stop_install 'Could not read all eight corner values.'
 printf '%s\n' "$before" > "../../work/keystone-$(date +%Y%m%d-%H%M%S).txt"
 device install -r Aster.apk
-device shell dumpsys package local.aster.tv | grep -Eq 'versionName=6[.]8([[:space:]]|$)' || stop_install 'Aster OS 6.8 was not installed.'
+device shell dumpsys package local.aster.tv | grep -Eq 'versionName=6[.]12([[:space:]]|$)' || stop_install 'Aster OS 6.12 was not installed.'
 device shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n local.aster.tv/.Home
 sleep 3
 device shell dumpsys window | grep mCurrentFocus | grep -q 'local.aster.tv/local.aster.tv.Home' || stop_install 'Check Aster Home before continuing. Restore Home.command switches back to the original launcher.'
@@ -27,4 +27,4 @@ sleep 2
 sleep 5
 device reverse --list | grep -q 'tcp:8790 tcp:8790' || stop_install 'Aster OS is installed. Check the Mac helper and Wi-Fi.'
 curl --noproxy 192.168.1.212 -fsS --connect-timeout 3 --max-time 8 http://192.168.1.212:8788/ | grep 'ASTER OS' >/dev/null || stop_install 'Check Phone on Aster Home to enable the remote.'
-echo "Aster OS 6.8 is running. Corners match. Refresh your phone remote."
+echo "Aster OS 6.12 is running. Corners match. Refresh your phone remote."

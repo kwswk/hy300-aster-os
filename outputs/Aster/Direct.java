@@ -129,6 +129,10 @@ final class Direct extends Thread {
             boolean reconnect=!connected();lastSeen=now;
             if(reconnect)h.deck.postInvalidate();
         }
+        if(key.equals("poweroff")){
+            if(h.deck.lab){reply(s,400,empty);return;}
+            reply(s,Bridge.press(h,"poweroff")?204:409,empty);return;
+        }
         if(key.matches("picture:(read|zoom|set:[1-6]:[0-9]{1,3}:[0-9]{1,3})")){
             String info=Bridge.query(h,key);
             if(info==null)reply(s,503,empty);else reply(s,200,info.getBytes("UTF-8"));
@@ -148,7 +152,7 @@ final class Direct extends Thread {
         }
         if(key.startsWith("cal:")&&key.matches("cal:[0-9A-Za-z:.,_-]{1,412}")){
             lastSeen=android.os.SystemClock.elapsedRealtime();
-            if(key.startsWith("cal:system:")||key.startsWith("cal:save:")||key.startsWith("cal:apply:")||key.startsWith("cal:restore:"))
+            if(key.startsWith("cal:plan:")||key.startsWith("cal:system:")||key.startsWith("cal:save:")||key.startsWith("cal:apply:")||key.startsWith("cal:restore:"))
                 {String info=Bridge.query(h,key+";"+h.getPreferences(0).getString("detail",""));
                  if(info==null)reply(s,503,empty);else reply(s,200,info.getBytes("UTF-8"));return;}
             String info=Bridge.query(h,key);
@@ -157,6 +161,9 @@ final class Direct extends Thread {
         if(key.matches("detail:([0-9]{144})?")){
             h.runOnUiThread(new Runnable(){public void run(){if(!stopped)h.deck.profile(key.substring(7));}});
             reply(s,204,empty);return;
+        }
+        if(key.equals("frame:home")){
+            reply(s,200,h.deck.homeCorners().getBytes("US-ASCII"));return;
         }
         if(key.equals("frame:read")){
             reply(s,200,h.getPreferences(0).getString("seatModel","").getBytes("US-ASCII"));return;

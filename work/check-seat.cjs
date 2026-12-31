@@ -52,3 +52,36 @@ model[21]=45;model[22]=-15;
 const shifted=offsetFrame(model).split(',').map(Number);
 assert.equal((shifted[0]-8+shifted[4])/2,685);
 assert.equal((shifted[1]+shifted[5])/2,345);
+// A chart already warped by hardware still maps to a 16:9 rectangle.
+const native=[171,245,135,95,91,249,174,30];
+const chart=[[171,245],[865,95],[909,751],[174,970]].map(([x,y])=>[x*1.28,y*.72]);
+const fit=seatFrame(chart,0,null,0,0,0,native).split(',').map(Number);
+const plane=project(chart);
+const physical=[0,2,4,6].map(i=>plane(fit[i],fit[i+1]));
+assert(Math.abs(physical[0][1]-physical[1][1])<1);
+assert(Math.abs(physical[0][0]-physical[3][0])<1);
+assert(Math.abs((physical[1][0]-physical[0][0])/(physical[3][1]-physical[0][1])-16/9)<.01);
+console.log('Native panel fit passed.');
+// High seam from the phone screenshot with simulated iPhone gravity.
+{
+ const points=[[63,300],[517,358],[520,602],[41,587]];
+ const seam=[[188,92],[460,101]],v=[139,171,26,5,3,131,119,8];
+ const panel=project([[139,171],[974,5],[997,869],[119,992]]);
+ const photo=project(points);
+ for(const pitch of [0,.35,.52]){
+  const gravity={down:[0,Math.cos(pitch),-Math.sin(pitch)],mm:26};
+  const wall=wallView(points,580,774,gravity,seam);
+  const frame=seatFrame(wall.flat,0,null,0,0,0,v,true,{points,w:580,h:774}).split(',').map(Number);
+  const offsets=[];
+  for(let i=0;i<4;i++){
+   const xy=frame.slice(i*2,i*2+2);
+   const [x,y]=photo(...xy);
+   assert(x>=0&&x<=580&&y>101&&y<=774);
+   const [a,b]=panel(...xy);
+   offsets.push(i===1||i===2?1000-a:a,i>=2?1000-b:b);
+  }
+  assert(offsets.every(n=>n>=0&&n<=250));
+  for(const [a,b] of [[0,2],[4,6],[1,7],[3,5]])assert(offsets[a]+offsets[b]<=449);
+ }
+ console.log('High ceiling preview and hardware travel passed.');
+}

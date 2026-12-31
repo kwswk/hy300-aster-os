@@ -1,4 +1,4 @@
-# Aster OS 6.8
+# Aster OS 6.12
 
 Android launcher, paired phone remote and Mac companion for the HY300 H713 T08 projector. Includes five synced favorites, SmartFit, camera-assisted alignment, picture controls and live input. Runs on the existing Android firmware.
 

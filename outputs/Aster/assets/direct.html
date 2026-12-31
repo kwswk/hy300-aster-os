@@ -2,7 +2,9 @@
 <style>
 *{box-sizing:border-box}body{background:#000000;margin:auto;max-width:435px;min-height:100svh;padding:3svh 20px;color:#fafafa;font:16px system-ui}header,section{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}header{color:#8df4dc;letter-spacing:3px}small{letter-spacing:0;color:#cecece}button{font:600 17px system-ui;color:inherit;background:#292929;border:0;border-radius:18px;height:clamp(48px,7svh,72px);flex:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:active{background:white!important;color:#000000;transform:scale(.94)}main{display:grid;grid-template-columns:repeat(3,1fr);width:min(80vw,33svh,340px);aspect-ratio:1;margin:2svh auto;border-radius:100%;background:#202020;overflow:hidden}main button{height:100%;background:none;font-size:26px;border-radius:50%}#ok{background:#8df4dc;color:#000000;font-size:22px}p{color:#cecece;font-size:14px;line-height:1.45}h3{font-size:12px;letter-spacing:2px;color:#8df4dc;margin-top:3vh}
 </style>
-<header><b>✦ ASTER OS</b><small id=status role="status">HY300</small></header>
+<header><b>✦ ASTER OS</b><small id=status role="status">HY300</small>
+<button id="powerOff" hidden aria-label="Power off projector" title="Power off projector"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.6 6.6a8.4 8.4 0 1 0 10.8 0"/></svg></button></header>
+<p id="powerNote" role="status" hidden></p>
 <form id=login><h1>Pair your phone</h1><p>Enter the eight digits shown on the projector’s Home screen.</p><input aria-label="Pairing code" required inputmode=numeric autocomplete=one-time-code maxlength=8 pattern="[0-9]{8}" placeholder="00000000"><button>Connect</button></form><div id=remote hidden>
 <div id="favs"><div class="favtitle"><b>FAVORITES</b><button id="change">Edit</button></div>
 <div id="strip"><button data-k="fav0" disabled><i>·</i><span>—</span></button><button data-k="fav1" disabled><i>·</i><span>—</span></button><button data-k="fav2" disabled><i>·</i><span>—</span></button><button data-k="fav3" disabled><i>·</i><span>—</span></button><button data-k="fav4" disabled><i>·</i><span>—</span></button></div>
@@ -10,10 +12,37 @@
 <div id="lab" hidden>
 <div id="labTop">
 <header><b>✦ Alignment</b><button id="exitlab">Remote</button></header>
-<nav aria-label="Calibration"><button data-page="adjust" aria-pressed="true">Adjust</button><button data-page="scan" aria-pressed="false">Scan</button><button data-page="saved" aria-pressed="false">Saved</button></nav>
+<nav aria-label="Calibration"><button data-page="guide">Calibrate</button><button data-page="adjust" aria-pressed="true">Adjust</button><button data-page="scan" aria-pressed="false">Scan</button><button data-page="saved" aria-pressed="false">Saved</button></nav>
 </div>
-<p id="live" role="status">Connecting to projector…</p>
-<div id="adjust">
+<button id="backGuide" hidden>← Back to calibration</button><p id="live" role="status">Connecting to projector…</p>
+<div id="guide">
+<div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<small id="count"></small>
+<h2 id="gTitle" aria-live="polite"></h2>
+<p id="gHelp"></p>
+<div id="intro">
+<svg viewBox="0 0 340 155" role="img" aria-label="A phone framing the four corners of a projected test chart">
+<defs><pattern id="checks" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" stroke="#497a75" fill="none"/></pattern></defs>
+<g stroke="#8df4dc" fill="url(#checks)" stroke-width="2"><rect x="68" y="17" width="204" height="115" rx="3"/><circle cx="170" cy="74" r="46" fill="none"/></g>
+<rect x="211" y="49" width="58" height="99" rx="10" fill="#101817" stroke="white" stroke-width="2"/>
+<path d="M232 55h16" stroke="white" stroke-width="3" stroke-linecap="round"/>
+<rect x="217" y="81" width="46" height="26" stroke="#8df4dc" fill="url(#checks)"/>
+<g fill="#ffcb75"><circle cx="217" cy="81" r="3"/><circle cx="263" cy="81" r="3"/><circle cx="217" cy="107" r="3"/><circle cx="263" cy="107" r="3"/></g></svg>
+<p id="ready"></p></div>
+<div id="gPhoto" hidden></div>
+<div id="gFrame" hidden></div>
+<div id="gView" hidden>
+<button id="fromWall" aria-pressed="true">Ceiling seam</button>
+<button id="fromSeat" aria-pressed="false">From my seat</button>
+</div>
+<p id="gHint"></p>
+<div id="gName" hidden><label for="positionName">Position name</label>
+<input id="positionName" maxlength="30" placeholder="e.g. Sofa" autocomplete="off"></div>
+<p id="gError" role="alert"></p>
+<section id="gActions"><button id="previous">Back</button><button id="next" class="primary">Show chart</button></section>
+<button id="toolsMenu">Advanced controls</button>
+</div>
+<div id="adjust" hidden>
 <section class="labHeading"><div><h2>Picture position</h2><small id="scope">Checking settings…</small></div><button id="showgrid">Test grid</button></section>
 <div id="offsetBox" hidden>
 <svg id="seatDiagram" viewBox="0 0 360 128" aria-label="Estimated projector frame" role="img">
@@ -114,7 +143,8 @@
 <button id="discard">Choose another photo</button>
 </div></div>
 <div id="saved" hidden>
-<h2>Saved positions</h2><p>Restore moves the projector corners. Keep the Mac awake and wait for the grid before using the remote.</p>
+<h2>Saved positions</h2><p id="savedIntro">Select a position to apply it across apps. Keep the Mac awake until the test grid appears.</p>
+<button id="copyHome" hidden>Save Aster Home layout</button>
 <div id="profiles"></div>
 <details class="labMore"><summary>Save current position</summary>
 <input id="seat" type="text" maxlength="24" placeholder="Viewing seat (optional)" aria-label="Viewing seat">
@@ -186,6 +216,36 @@
 #lab #phonePose{font-size:13px;text-align:center}
 #lab :focus-visible{outline:2px solid #8df4dc;outline-offset:3px}
 #lab input{caret-color:#8df4dc}
+#lab #guide{padding:6px 0}
+#lab #guide #upload p:first-child{display:none}
+#lab #guide #upload p:last-child{font-size:14px;color:#bbcbc8;margin-top:14px}
+#lab #guide #upload section{margin-top:20px}
+#lab .progress{display:flex;gap:6px;margin:0 0 14px}
+#lab .progress i{flex:1;height:4px;background:#333;border-radius:4px}
+#lab .progress .done{background:#8df4dc}
+#lab #count{color:#8df4dc;font-size:14px;font-weight:600}
+#lab #gTitle{font-size:26px;letter-spacing:-.7px;margin:6px 0}
+#lab #guide p{font-size:15px;line-height:1.4;margin:8px 0 16px}
+#lab #intro svg{width:100%;max-height:25svh;background:#101716;border-radius:18px}
+#lab #ready,#lab #gHint{font-size:14px;color:#bbcbc8}
+#lab #gError{color:#ffcb75}
+#lab #guide #preview{max-height:39svh}
+#lab #gView{display:flex;gap:8px;margin-top:12px}
+#lab #gView button{font-size:14px;padding:0 4px}
+#lab #gView [aria-pressed=true]{color:#8df4dc;box-shadow:inset 0 0 0 1.5px;background:#102724}
+#lab #copyHome{width:100%;margin:8px 0}
+#lab #positionName{font:16px system-ui;letter-spacing:normal;text-align:left;padding:12px;width:100%;height:48px;margin:6px 0 0}
+#lab #gName{margin-top:14px;font-size:14px}
+#lab #gActions{margin-top:16px}
+#lab #previous{flex:0 0 28%}
+#lab #toolsMenu,#lab #backGuide{background:transparent;color:#bccdc9;font-weight:500;width:100%;margin-top:8px}
+#lab #profiles .selected{border-left:3px solid #8df4dc;padding-left:10px}
+#lab #profiles .selected button{background:#8df4dc;color:black}
+#lab #profiles .selected .remove{background:none;color:#ccc}
+#lab #profiles .primary{flex-basis:84px}
+#lab #profiles details{margin-top:14px}
+#lab #profiles summary{padding:14px 0}
+#lab #savedIntro{font-size:15px}
 #lab ::selection{background:#8df4dc;color:black}
 </style>
 <section id="nav"><button data-k=back>Back</button><button data-k=home>Home</button><button data-k=menu>Menu</button></section>
@@ -230,7 +290,15 @@ form{margin-top:14svh}h1{font-size:34px;letter-spacing:-1px}form button,input{wi
 #strip.editing img,#strip.editing i{box-shadow:inset 0 0 0 2px #8df4dc}
 .favtitle{display:flex;align-items:center;justify-content:space-between;color:#8df4dc;font-size:12px;letter-spacing:2px}
 #change{color:#8df4dc;background:none;flex:none;height:40px;font-size:14px;padding:0 6px}
-#tip{margin:10px 0 0}body>header{margin-bottom:4px}#opt{color:#8df4dc}
+#tip{margin:10px 0 0}body>header{margin-bottom:4px}
+body>header b{white-space:nowrap}
+#status{margin-left:auto;text-align:right;overflow-wrap:anywhere}
+#powerOff{flex:0 0 46px;height:46px;border-radius:50%;padding:0;color:#ff8984;background:#391d20}
+#powerOff svg{vertical-align:middle}
+#powerOff:disabled{opacity:.5}
+#powerNote{font-size:14px;line-height:1.4;margin:8px 0;color:#ffb3af}
+@media(max-width:360px){body>header{letter-spacing:1px;font-size:14px;gap:7px}}
+#opt{color:#8df4dc}
 #pq{position:fixed;inset:0;z-index:6;background:#000000;padding:16px max(20px,calc((100vw - 460px)/2)) 70px;overflow:auto}
 #pq header{position:sticky;top:-16px;background:#000000;padding:12px 0;z-index:1}
 #pq button{font-size:15px;height:44px;border-radius:13px}#exitPQ{flex:0 0 92px}
@@ -277,7 +345,26 @@ const el=id=>document.getElementById(id);let editing=false;let token='',queue=Pr
 try{token=localStorage.getItem('asterPro')||'';localStorage.removeItem('aster')}catch{}
 function btoaSafe(v){try{return btoa(v)}catch{return null}}
 function save(value){token=value;try{localStorage.setItem('asterPro',value)}catch{}}
-function show(on){form.hidden=on;panel.hidden=!on}
+function show(on){
+ form.hidden=on;panel.hidden=!on;
+ el('powerOff').hidden=!on||current==='Aster Lab';
+ if(!on)el('powerNote').hidden=true;
+}
+el('powerOff').onclick=async()=>{
+ const button=el('powerOff'),note=el('powerNote');
+ if(!token||button.disabled||button.hidden)return;
+ if(!confirm('Power off the projector? Playback will stop. Use the physical power button to turn it back on.'))return;
+ let accepted=false;button.disabled=true;note.hidden=false;note.textContent='Requesting shutdown…';
+ try{
+  const r=await post('poweroff',token);
+  if(r.status===403){save('');show(false);state.textContent='Pair again';return}
+  if(!r.ok){note.textContent='Could not request shutdown. Check the Mac helper and wait for calibration to finish.';return}
+  note.textContent='Power off requested. Use the physical button to turn it back on.';
+  accepted=true;setTimeout(()=>{button.disabled=false;note.hidden=true},15000);
+  return;
+ }catch{note.textContent='Connection lost. Check the projector before trying again.'}
+ finally{if(!accepted)button.disabled=false}
+};
 async function post(key,credential){
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),key.startsWith("picture:")?14000:7500);
  try{return await fetch('/key',{method:'POST',headers:{'X-Remote':credential},body:key,signal:ctl.signal,cache:'no-store'})}
@@ -298,7 +385,7 @@ async function send(key){
    const emulator=away||current==='Aster Lab';
    if(away)current='Aster Lab';
    panel.classList.toggle('lab-away',away);
-   el('resume').hidden=!away;
+   el('resume').hidden=!away;el('powerOff').hidden=emulator;
    el('tools').hidden=emulator;
    for(const id of ['keyboard','picture','opt','inputbar'])el(id).hidden=emulator;
    document.querySelector('[data-k=airplay]').textContent=emulator?'Display':'AirPlay';
@@ -629,7 +716,92 @@ function offsetFrame(m){
  const wall=wallView([pair(6),pair(8),pair(10),pair(12)],m[0],m[1],{mm:m[2],down:m.slice(3,6)},[pair(14),pair(16)],m[18]/100);
  return seatFrame(wall.flat,m[19]*Math.PI/180,null,m[20],m[21],m[22]);
 }
-function seatFrame(points,angle=0,panelDegrees=null,trim=0,shiftX=0,shiftY=0){
+function inverseChart(toPhoto){
+ // Invert the chart mapping at the four corners of a level 16:9 rectangle.
+ const [a,b]=toPhoto(0,0),[c,d]=toPhoto(1280,0),[e,f]=toPhoto(0,720),[g,h]=toPhoto(1280,720);
+ const dx=c-g,dy=d-h,ex=e-g,ey=f-h;
+ const det=dx*ey-dy*ex;
+ if(Math.abs(det)<1)throw Error('Check all four corners.');
+ const j=((a-c-e+g)*ey-(b-d-f+h)*ex)/det;
+ const k=((b-d-f+h)*dx-(a-c-e+g)*dy)/det;
+ return function inverse(x,y){
+  const m=c-a+j*(c-x),n=e-a+k*(e-x),u=d-b+j*(d-y),v=f-b+k*(f-y);
+  const determinant=m*v-n*u;
+  return [1280*((x-a)*v-(y-b)*n)/determinant,720*((y-b)*m-(x-a)*u)/determinant];
+ }
+}
+// In the levelled wall plane each native corner can only move within
+// a quadrilateral. Each edge constrains centre X, centre Y and width.
+// Evaluate the vertices of this convex region to find the widest fit.
+function panelFit(native,toPhoto,inverse,co,si,valid,allowance=0,border=null){
+ const [l,t,r,u,s,v,w,z]=native;
+ const quad=[[l,t],[1000-r,u],[1000-s,1000-v],[w,1000-z]];
+ const panel=project(quad),unpanel=inverseChart(panel);
+ const directions=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[co*x/2-si*y*9/32,si*x/2+co*y*9/32]);
+ const edges=[];
+ for(let i=0;i<4;i++){
+  const x=i===1||i===2?750:0,y=i>=2?750:0;
+  const inset=1-allowance;
+  const poly=[[inset,inset],[250-inset,inset],[250-inset,250-inset],[inset,250-inset]]
+   .map(([a,b])=>toPhoto(...unpanel(x+a,y+b)));
+  if(!valid(poly,0))return null;
+  const [dx,dy]=directions[i];
+  for(let j=0;j<4;j++){
+   const [a,b]=poly[j],[c,d]=poly[(j+1)%4];
+   const length=Math.hypot(d-b,c-a),A=(d-b)/length,B=(a-c)/length;
+   edges.push([A,B,A*dx+B*dy,A*a+B*b]);
+  }
+ }
+ // Keep the complete preview visible. Each image edge constrains the
+ // support point of the proposed rectangle in the edge normal direction.
+ if(border){
+  const poly=border.map(([x,y])=>toPhoto(x,y));
+  if(valid(poly,0))for(let j=0;j<4;j++){
+   const [a,b]=poly[j],[c,d]=poly[(j+1)%4];
+   const length=Math.hypot(d-b,c-a),A=(d-b)/length,B=(a-c)/length;
+   edges.push([A,B,Math.max(...directions.map(([x,y])=>A*x+B*y)),A*a+B*b]);
+  }
+ }
+ let best=null,width=0;
+ for(let i=0;i<edges.length;i++)for(let j=0;j<i;j++)for(let k=0;k<j;k++){
+  const [a,b,c,d]=edges[i],[e,f,g,h]=edges[j],[p,q,r,s]=edges[k];
+  const det=a*(f*r-g*q)-b*(e*r-g*p)+c*(e*q-f*p);
+  if(Math.abs(det)<1e-9)continue;
+  const size=(a*(f*s-h*q)-b*(e*s-h*p)+d*(e*q-f*p))/det;
+  if(!(size>width))continue;
+  const x=(d*(f*r-g*q)-b*(h*r-g*s)+c*(h*q-f*s))/det;
+  const y=(a*(h*r-g*s)-d*(e*r-g*p)+c*(e*s-h*p))/det;
+  if(edges.some(([A,B,C,D])=>A*x+B*y+C*size>D+1e-5))continue;
+  const ideal=directions.map(([dx,dy])=>[x+dx*size,y+dy*size]);
+  const offsets=ideal.flatMap(([a,b],i)=>{
+   const [px,py]=panel(...inverse(a,b));
+   return [i===1||i===2?1000-px:px,i>=2?1000-py:py];
+  });
+  if(!offsets.every(n=>Number.isFinite(n)&&n>=-allowance&&n<=250+allowance))continue;
+  const clipped=offsets.map(n=>Math.max(1,Math.min(249,n)));
+  for(const [a,b] of [[0,2],[4,6],[1,7],[3,5]]){
+   const excess=Math.max(0,clipped[a]+clipped[b]-448);
+   clipped[a]-=excess/2;clipped[b]-=excess/2;
+  }
+  const corners=ideal.map((_,i)=>{
+   const a=clipped[2*i],b=clipped[2*i+1];
+   return unpanel(i===1||i===2?1000-a:a,i>=2?1000-b:b).map(Math.round);
+  });
+  if(!valid(corners,160000))continue;
+  const actual=corners.map(([a,b])=>toPhoto(a,b));
+  if(!valid(actual,0)||!corners.every(([a,b])=>a>=-640&&a<=1920&&b>=-360&&b<=1080))continue;
+  const error=Math.max(...actual.map((p,i)=>dist(p,ideal[i])))/size;
+  if(!(error<=(allowance ? .065 : .002)))continue;
+  const check=corners.flatMap(([a,b],i)=>{
+   const [px,py]=panel(a,b);
+   return [i===1||i===2?1000-px:px,i>=2?1000-py:py];
+  });
+  if(!check.every(n=>n>=0&&n<=250)||[[0,2],[4,6],[1,7],[3,5]].some(([a,b])=>check[a]+check[b]>449))continue;
+  width=size;best=corners.flat().join(',');
+ }
+ return best;
+}
+function seatFrame(points,angle=0,panelDegrees=null,trim=0,shiftX=0,shiftY=0,native=null,approximate=false,photo=null){
  const valid=(p,min)=>p.every(([x,y],i)=>{
   const [u,v]=p[(i+1)%4],[a,b]=p[(i+2)%4];
   return (u-x)*(b-v)-(v-y)*(a-u)>=min;
@@ -645,22 +817,33 @@ function seatFrame(points,angle=0,panelDegrees=null,trim=0,shiftX=0,shiftY=0){
   angle=Math.atan2(tip[1]-center[1],tip[0]-center[0]);
  }
  const co=Math.cos(angle),si=Math.sin(angle);
- // Invert the chart mapping at the four corners of a level 16:9 rectangle.
- const [a,b]=toPhoto(0,0),[c,d]=toPhoto(1280,0),[e,f]=toPhoto(0,720),[g,h]=toPhoto(1280,720);
- const dx=c-g,dy=d-h,ex=e-g,ey=f-h;
- const det=dx*ey-dy*ex;
- if(Math.abs(det)<1)throw Error('Check all four corners.');
- const j=((a-c-e+g)*ey-(b-d-f+h)*ex)/det;
- const k=((b-d-f+h)*dx-(a-c-e+g)*dy)/det;
- function inverse(x,y){
-  const m=c-a+j*(c-x),n=e-a+k*(e-x),u=d-b+j*(d-y),v=f-b+k*(f-y);
-  const determinant=m*v-n*u;
-  return [1280*((x-a)*v-(y-b)*n)/determinant,720*((y-b)*m-(x-a)*u)/determinant];
- }
+ const inverse=inverseChart(toPhoto);
  let low=0,high=Math.max(dist(points[0],points[2]),dist(points[1],points[3])),best;
+ // A photograph sees the already corrected chart. Work back through the
+ // current hardware corners to test travel in native panel coordinates.
+ const rectangle=(cx,cy,width)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>
+  inverse(cx+width*(co*x/2-si*y*9/32),cy+width*(si*x/2+co*y*9/32)));
+ if(native){
+  const unphoto=photo&&inverseChart(project(photo.points));
+  const border=photo&&[[.04,.04],[.96,.04],[.96,.96],[.04,.96]].map(([x,y])=>unphoto(x*photo.w,y*photo.h));
+  const visible=photo&&project(photo.points);
+  for(const margin of (approximate?[5,10,15,20,25,30,35,40,45,50,55,60]:[0])){
+   const fit=panelFit(native,toPhoto,inverse,co,si,valid,margin,border);
+   if(!fit)continue;
+   if(visible){
+    const coords=fit.split(',').map(Number);
+    if(![0,2,4,6].every(i=>{
+     const [x,y]=visible(coords[i],coords[i+1]);
+     return x>=0&&y>=0&&x<=photo.w&&y<=photo.h;
+    }))continue;
+   }
+   return fit;
+  }
+  throw RangeError('The picture needs more corner adjustment than the projector allows. Keep the marks on the seam. Try From my seat or re-aim the projector.');
+ }
  for(let step=0;step<20;step++){
   const width=(low+high)/2;
-  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>inverse(center[0]+width*(co*x/2-si*y*9/32),center[1]+width*(si*x/2+co*y*9/32)));
+  const corners=rectangle(...center,width);
   corners[0][0]+=trim;
   if(corners.every(([x,y])=>x>=10&&x<=1270&&y>=10&&y<=710)){
    best=corners;low=width;
@@ -708,7 +891,9 @@ function trimPlan(values,edge,step){
 const lab=el('lab'),cv=el('preview'),cx=cv.getContext('2d'),live=el('live'),note=el('scanmsg');
 let snap=null,src=null,points=null,result=null,chosen=-1,levels='',latest=null,polling=false,locked=false,profileKey='',wasBusy=false,scanTime=null;
 let seatPending=false,sensor=null,reference='level',seam=[],seatTarget=null;
+let seatBlend=0,limitedFit=false;
 function target(){
+ seatBlend=0;limitedFit=false;
  seatPending=false;seatTarget=null;
  try{
   if(!snap||!points)throw Error('Display changed. Show the chart again and take a new photo.');
@@ -722,12 +907,40 @@ function target(){
   let flat=points,angle=sensor?sensor.roll:0,info=sensor?'Using iPhone level.':'Using the photo edges. Hold the phone level.';
   if(reference==='wall'){
    if(seam.length!==2)throw Error('Tap '+(seam.length?'a second point far away':'one point')+' on the ceiling seam above the picture.');
-   const wall=wallView(points,cv.width,cv.height,sensor,seam);
-   flat=wall.flat;angle=0;info='Wall level · Camera about '+Math.round(Math.abs(wall.yaw))+'° off centre.';
+   if(sensor){
+    const wall=wallView(points,cv.width,cv.height,sensor,seam);
+    flat=wall.flat;angle=0;info='Wall level · Camera about '+Math.round(Math.abs(wall.yaw))+'° off centre.';
+   }else{
+    // With no gravity reference, only match the seam direction in the photo.
+    // Never infer wall yaw or persist a sensor model from this fallback.
+    const [[x,y],[u,v]]=seam;
+    if(Math.abs(u-x)<cv.width*.25)throw Error('Tap two points farther apart along the same ceiling seam.');
+    angle=Math.atan((v-y)/(u-x));
+    info='Photo alignment only.';
+   }
   }
   const keep=reference==='keep';
   if(keep)info='Keeping the direction of the rotated centre line.';
-  seatTarget=seatFrame(flat,angle,keep?Number(rotation.value):null);
+  const native=guided()&&stage>=4?snap.values:null;
+  // Prefer the wall plane. If travel runs out, try small steps toward
+  // the viewing plane while retaining the ceiling reference and gravity.
+  const photo=native?{points,w:cv.width,h:cv.height}:null;
+  const maxBlend=native&&reference==='wall'&&sensor?50:0;
+  for(let percent=0;percent<=maxBlend;percent+=5){
+   const plane=percent?wallView(points,cv.width,cv.height,sensor,seam,percent/100).flat:flat;
+   try{
+    seatTarget=seatFrame(plane,angle,keep?Number(rotation.value):null,0,0,0,native,false,photo);
+    seatBlend=percent;
+    break;
+   }catch(e){
+    if(!(e instanceof RangeError))throw e;
+    if(percent===maxBlend){
+     if(reference!=='wall'||!native)throw e;
+     seatTarget=seatFrame(flat,angle,null,0,0,0,native,true,photo);
+     limitedFit=true;
+    }
+   }
+  }
   el('seatStatus').textContent=info+' Preview for Aster Home only.';
  }catch(e){el('seatStatus').textContent=e.message}
 }
@@ -741,14 +954,135 @@ el('keepAngle').onclick=()=>selectReference('keep');
 el('markWall').onclick=()=>selectReference('wall');
 let trimStep=2,pendingTrim=null,submitting=false,revision=0;
 const trimButtons=document.querySelectorAll('[data-edge]'),stepButtons=document.querySelectorAll('[data-step]');
+let advancedMode=false,stage=1,newPosition='',saving=false;
+const guided=()=>!el('guide').hidden;
+const titles=['Show the test chart','Take a photo','Check the corners','Mark the ceiling seam','Save your position'];
+const help=[
+ 'Sit where you normally watch. Keep the projector still and the Mac awake.',
+ 'Use iPhone Camera at 1× in portrait. Include all four blue corners and the line where the wall meets the ceiling. Choose the original JPEG for wall level.',
+ 'Drag each yellow dot onto its blue corner. If all four match, tap Next.',
+ 'Tap two points far apart where the wall meets the ceiling. The seam can be far above the picture.',
+ 'Check the dashed outline. Save it here, then select it in Saved to adjust all apps.'
+];
+function guideState(){
+ if(!guided())return;
+ const wait=locked||saving||!latest||latest.moving;
+ el('exitlab').disabled=locked||saving;
+ el('ready').textContent=!latest?'Connecting to Mac helper…':latest.moving?'Wait for the projector to settle.':'Mac connected · Projector steady';
+ el('next').disabled=!!wait||(stage>=3&&(!snap||!seatTarget))||(stage===5&&!el('positionName').value.trim());
+ el('previous').disabled=locked||saving;
+ if(stage===4){
+  const wall=reference==='wall';
+  el('gTitle').textContent=wall?titles[3]:'From my seat';
+  el('fromWall').textContent=wall&&seam.length?'Mark again':'Ceiling seam';
+  el('gHelp').textContent=!wall?'The dashed outline shows the view from your seat.':
+   (sensor?'iPhone level detected. ':'No sensor data. This only matches the line in the photo. ')+
+   (seam.length===0?help[3]:seam.length===1?'Tap a second point farther along the same seam.':'Check the white line. It sets direction only.');
+ }
+ if(stage>=3)el('gHint').textContent=!snap?'Settings changed. Go back and show the chart again.':
+  stage===4&&reference==='wall'&&seam.length<2?seam.length+' of 2 points marked':
+  !seatTarget?el('seatStatus').textContent:
+  stage===3?'':limitedFit?'Approximate fit. Some corners reached their limits. Check the dashed outline before saving.':seatBlend?'Wall level exceeds travel. Preview blends '+(100-seatBlend)+'% ceiling and '+seatBlend+'% seat.':reference!=='wall'?'Seat alignment selected.':sensor?'Ceiling alignment · iPhone level':'Ceiling alignment · Photo only';
+}
+function step(n){
+ if(stage===3&&n===4){reference='wall';seam=[]}
+ stage=n;
+ el('count').textContent='Step '+n+' of 5';
+ document.querySelectorAll('#guide .progress i').forEach((x,i)=>x.classList.toggle('done',i<n));
+ el('gTitle').textContent=titles[n-1];el('gHelp').textContent=help[n-1];
+ el('intro').hidden=n!==1;el('gPhoto').hidden=n!==2;el('gFrame').hidden=n<3;
+ el('gView').hidden=n!==4;el('gName').hidden=n!==5;el('toolsMenu').hidden=n!==1;
+ el('previous').hidden=n===1;el('next').hidden=n===2;
+ el('next').textContent=n===1?'Show chart':n===5?'Save':'Next';
+ el('gHint').textContent=el('gError').textContent='';
+ if(n===2){el('gPhoto').append(el('upload'));el('upload').hidden=false}
+ if(n>=3){
+  el('gFrame').append(cv);
+  if(n===3){reference='level';seam=[]}
+  el('fromWall').setAttribute('aria-pressed',String(reference==='wall'));
+  el('fromSeat').setAttribute('aria-pressed',String(reference!=='wall'));
+  target();plot();
+ }
+ guideState();lab.scrollTop=0;
+}
+function begin(){
+ clear();scanTime=null;page('guide');step(1);
+}
+el('toolsMenu').onclick=()=>{
+ el('capture').append(el('upload'));el('review').prepend(cv);clear();page('adjust');
+};
+el('backGuide').onclick=()=>{if(!locked)begin()};
+el('previous').onclick=()=>{if(stage===2)begin();else step(stage-1)};
+el('fromWall').onclick=()=>{reference='wall';seam=[];step(4)};
+el('fromSeat').onclick=()=>{reference='level';seam=[];step(4)};
+el('positionName').oninput=guideState;
+el('next').onclick=async()=>{
+ if(locked||saving)return;
+ if(stage===1){
+  saving=true;guideState();
+  try{
+   const a=await api('read');
+   if(a.busy||a.moving)throw Error('Wait until the projector is steady.');
+   if(a.display?.auto===true)throw Error('Turn off automatic keystone before scanning.');
+   if(!(await post('chart',token)).ok)throw Error('Open Aster Home and try again.');
+   scanTime=a;step(2);
+  }catch(e){el('gError').textContent=e.message}
+  finally{saving=false;guideState()}
+  return;
+ }
+ if(!snap||!seatTarget)return;
+ if(stage<5){step(stage+1);return}
+ const name=el('positionName').value.trim();
+ if(!name)return;
+ const hex=Array.from(new TextEncoder().encode(name),x=>x.toString(16).padStart(2,'0')).join('');
+ saving=true;submitting=true;revision++;guideState();
+ try{
+  const a=await api(['plan',hex,snap.values,seatTarget,snap.tilt,snap.stamp].join(':'));
+  if(!a.saved)throw Error(a.message||'Save failed. Check the Mac helper.');
+  newPosition=a.saved;profileKey='';el('positionName').value='';
+  begin();page('saved');tell('Saved “'+name+'”. Select it below to apply.');
+ }catch(e){el('gError').textContent=e.message}
+ finally{saving=false;submitting=false;guideState();await watch()}
+};
+
+async function checkHome(){
+ el('copyHome').hidden=true;
+ try{
+  const r=await post('frame:home',token);
+  if(r.ok&&/^-?\d+(,-?\d+){7}$/.test(await r.text()))el('copyHome').hidden=false;
+ }catch{}
+}
+el('copyHome').onclick=async()=>{
+ if(!latest||locked||saving)return;
+ const a=latest;
+ saving=true;submitting=true;revision++;protect(true);
+ try{
+  const r=await post('frame:home',token),coords=await r.text();
+  if(!r.ok||!/^[-0-9,]+$/.test(coords))throw Error('Home is already using the projector settings.');
+  let name='Aster Home';
+  const names=Object.values(a.profiles).map(p=>p.name.toLowerCase());
+  for(let i=2;names.includes(name.toLowerCase());i++)name='Aster Home '+i;
+  const hex=Array.from(new TextEncoder().encode(name),x=>x.toString(16).padStart(2,'0')).join('');
+  const result=await api(['plan',hex,a.values,coords,a.tilt,a.stamp].join(':'));
+  if(!result.saved)throw Error('Wait for the projector to finish.');
+  newPosition=result.saved;profileKey='';tell('Saved “'+name+'”. Select it below to apply.');
+ }catch(e){tell(e.message)}
+ finally{saving=false;submitting=false;protect(false);await watch()}
+};
 function page(id){
+ if(id==='saved')checkHome();
+ if(id!=='saved')advancedMode=id!=='guide';
+ const advanced=advancedMode;
+ el('backGuide').hidden=!advanced;
+
  for(const b of document.querySelectorAll('[data-page]')){
+  b.hidden=advanced?b.dataset.page==='guide':['adjust','scan'].includes(b.dataset.page);
   const active=b.dataset.page===id;
   b.setAttribute('aria-pressed',String(active));el(b.dataset.page).hidden=!active;
  }
  lab.scrollTop=0;
 }
-for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>page(b.dataset.page);
+for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>{if(saving||locked)return;page(b.dataset.page);if(guided()){if(stage===1)step(1);else guideState()}};
 el('goSaved').onclick=()=>page('saved');
 function tell(s){live.textContent=s;lab.scrollTo(0,0)}
 async function api(k){
@@ -756,17 +1090,19 @@ async function api(k){
  let info=await r.json();if(info.error)throw Error(info.error);return info
 }
 function protect(busy){
- locked=busy;
- el('scope').textContent=busy?'Adjusting…':!latest?'Waiting for Mac':latest.moving?'Projector moving':systemActive?'All apps · Side seat':'Aster Home';
+ locked=busy;guideState();
+ el('copyHome').disabled=busy||!latest||latest.moving;
+ el('scope').textContent=busy?'Adjusting…':!latest?'Waiting for Mac':latest.moving?'Projector moving':systemActive?'All apps':'Aster Home';
  el('trim').hidden=el('scanFlow').hidden=systemActive;
  el('scanBlocked').hidden=!systemActive;
+ if(systemActive)el('scanBlocked').querySelector('p').textContent='Use Back to calibration to start a new scan. Your current position stays in place until you select another one.';
  el('allApps').disabled=busy||!latest||latest.moving;
  document.querySelectorAll('#offsetBox input,#offsetReset').forEach(b=>b.disabled=busy);
  if(busy)offsetSave.disabled=true;
  for(const id of ['rotationBox','fitbox'])el(id).hidden=systemActive;
  if(systemActive)el('levelFrame').hidden=true;
  el('seatPreview').hidden=el('seatSave').hidden=systemActive;
- if(systemActive)el('seatStatus').textContent='All apps are aligned. Restore Before all apps to recalibrate.';
+
  document.querySelectorAll('#fitbox button,#fitlevel,#rotationBox button,#rotation').forEach(b=>b.disabled=busy);
  for(let id of ['showchart','showgrid','storeprofile','endhome','exitlab','take','choose','levelFrame'])el(id).disabled=busy;
  lab.querySelectorAll('#profiles button').forEach(b=>b.disabled=busy||!!b.dataset.blocked);
@@ -854,9 +1190,15 @@ function clear(){
  cv.width=1;cv.height=1;note.textContent='';
 }
 function list(db,t){
- const key=JSON.stringify([db,latest?.display,latest?.values])+t.map(x=>Math.round(x*2)).join('/');
+ const key=JSON.stringify([db,latest?.display,latest?.values,newPosition,Object.values(db).map(z=>z.tilt&&dist(t,z.tilt)>.8)])+t.map(x=>Math.round(x*2)).join('/');
  if(key===profileKey)return;profileKey=key;el('profiles').replaceChildren();
- for(const [id,z] of Object.entries(db)){
+ const more=document.createElement('details'),summary=document.createElement('summary');
+ summary.textContent='Recovery positions';more.append(summary);
+ const entries=Object.entries(db).sort(([a],[b])=>Number(b===newPosition)-Number(a===newPosition));
+ if(!entries.some(([id])=>id.length===12)){
+  const empty=document.createElement('p');empty.textContent='No positions yet. Choose Calibrate to save one.';el('profiles').append(empty);
+ }
+ for(const [id,z] of entries){
   let row=document.createElement('section'),name=document.createElement('div'),meta=document.createElement('small'),restore=document.createElement('button');
   name.textContent=z.name+(z.seat?' · '+z.seat:'');meta.textContent=z.tilt?'Tilt difference '+dist(t,z.tilt).toFixed(1)+'°':'Protected original';
   const d=z.display;
@@ -870,14 +1212,27 @@ function list(db,t){
    if(mismatch)meta.textContent+=' · '+tags.join(' · ');
   }else meta.textContent+=' · Older profile. Check zoom and orientation first.';
   if(z.detail)meta.textContent+=' · Text tuned';name.append(meta);const current=z.values.join()===latest.values.join()&&!mismatch;
-  restore.textContent=current&&id==='allapps'?'Active':current&&!z.detail?'Matches':id==='undo'?'Undo':'Restore';
-  if(current&&(!z.detail||id==='allapps'))restore.dataset.blocked='true';
+  const named=id.length===12, moved=z.guided&&z.tilt&&dist(t,z.tilt)>.8&&id!=='undo';
+  if(named&&z.guided){
+   meta.textContent=mismatch?'Check display settings':moved?'Projector moved. Check its position.':'All apps';
+   if(moved)restore.dataset.blocked='true';
+  }
+  const active=current&&(!z.guided||db.allapps?.source===id);
+  restore.textContent=active?'Active':named?'Select':id==='undo'?'Undo':'Restore';
+  if(id===newPosition&&!active)row.className='selected';
+  if(named)restore.setAttribute('aria-label',restore.textContent+' '+z.name);
+  if(active&&(z.guided||!z.detail||id==='allapps'))restore.dataset.blocked='true';
   if(id==='beforeapps'&&!mismatch)meta.textContent='Return to Home-only correction';
-  restore.onclick=()=>{if(confirm('Restore '+z.name+' on the projector?'))operation('restore:'+id)};
+  restore.onclick=()=>{
+   if(named||confirm('Restore '+z.name+' on the projector?')){
+    newPosition='';operation('restore:'+id)
+   }
+  };
   row.append(name,restore);
-  if(id.length===12){let del=document.createElement('button');del.textContent='×';del.className='remove';del.onclick=()=>{if(confirm('Delete '+z.name+'?'))operation('del:'+id)};row.append(del)}
-  el('profiles').append(row)
+  if(id.length===12){let del=document.createElement('button');del.textContent='×';del.className='remove';del.setAttribute('aria-label','Delete '+z.name);del.onclick=()=>{if(confirm('Delete '+z.name+'?'))operation('del:'+id)};row.append(del)}
+  if(named||(id==='undo'&&!current))el('profiles').append(row);else if(id!=='allapps'&&id!=='undo')more.append(row)
  }
+ if(more.childElementCount>1)el('profiles').append(more);
 }
 async function watch(){
  if(lab.hidden||document.hidden||polling||submitting)return;
@@ -887,7 +1242,7 @@ async function watch(){
   if(started!==revision||lab.hidden)return;
   if(s.busy){wasBusy=true;live.textContent=s.message;protect(true);return}
   latest=s;updateZoom(s.display?.zoom);
-  if(wasBusy)scanTime=s;
+  if(wasBusy){scanTime=s;if(!el('saved').hidden)checkHome()}
   if(wasBusy||live.dataset.lost||live.textContent.startsWith('Checking')||live.textContent.startsWith('Connecting')){live.textContent=s.message==='Ready'?'':s.message;delete live.dataset.lost}
   wasBusy=false;
   if(pendingTrim){
@@ -912,7 +1267,7 @@ async function operation(key,trimTarget=null){
  submitting=true;revision++;
  try{
   protect(true);let a=await api(key);tell(a.message);
-  if(a.busy){pendingTrim=trimTarget;clear();scanTime=null;wasBusy=true;protect(true)}else{protect(false);if(key.startsWith('save:')){el('pname').value='';el('seat').value=''}}
+  if(a.busy){pendingTrim=trimTarget;stage=1;clear();scanTime=null;wasBusy=true;protect(true)}else{protect(false);if(key.startsWith('save:')){el('pname').value='';el('seat').value=''}}
  }catch(e){tell(e.message);protect(false)}finally{submitting=false}
  await watch()
 }
@@ -940,6 +1295,7 @@ function syncSystem(s){
  el('allApps').hidden=!model;
  el('offsetSave').hidden=active;
  el('scopeHint').textContent=active?'Adjust the outline, then apply. The projector will briefly show its blue settings screen.':'Release to preview on Aster Home. Moving the picture can reduce its size.';
+ if(active&&!model){++offsetSeq;el('offsetBox').hidden=true;return}
  if(model){
   ++offsetSeq;
   const m=model.split(',').map(Number);
@@ -982,6 +1338,7 @@ function restoreOffsets(){
  offsetLabels();
 }
 async function loadOffsets(){
+ if(systemActive&&!systemModel){el('offsetBox').hidden=true;return}
  if(systemModel){restoreOffsets();return}
  const seq=++offsetSeq;
  el('offsetBox').hidden=true;
@@ -1019,7 +1376,7 @@ offsetSave.onclick=async()=>{
   await loadOffsets();offsetStatus.textContent='Saved for Aster Home.';
  }catch{offsetStatus.textContent='Preview again before saving.'}
 };
-el('opt').onclick=()=>{page('adjust');el('upload').hidden=true;clear();liveOff();loadOffsets();scanTime=null;lab.hidden=false;lab.scrollTop=0;latest=null;loadFit();turn('read');watch()};
+el('opt').onclick=()=>{latest=null;live.textContent='Connecting to projector…';begin();el('upload').hidden=true;clear();liveOff();loadOffsets();scanTime=null;lab.hidden=false;lab.scrollTop=0;latest=null;loadFit();turn('read');watch()};
 el('exitlab').onclick=()=>{lab.hidden=true;clear();ping()};
 el('endhome').onclick=()=>{lab.hidden=true;clear();enqueue('home')};
 el('showchart').onclick=async()=>{try{
@@ -1041,13 +1398,23 @@ function plot(){
  cx.putImageData(src,0,0);
  const line=(p,col,dash)=>{cx.beginPath();p.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.strokeStyle=col;cx.lineWidth=cv.width/240;cx.setLineDash(dash);cx.stroke()};
  line(points,'#56ffda',[]);
- if(seatTarget){
+ if(seatTarget&&(!guided()||stage>=4)){
   const frame=seatTarget.split(',').map(Number),warp=project(points);
   line([0,2,4,6].map(i=>warp(frame[i],frame[i+1])),'#ffcb75',[cv.width/55,cv.width/90]);
  }
- if(seam.length===2)line(seam,'white',[]);
- for(const [x,y] of seam){cx.fillStyle='white';cx.fillRect(x-cv.width*.018,y-cv.width*.018,cv.width*.036,cv.width*.036)}
- for(let [x,y] of points){cx.beginPath();cx.arc(x,y,cv.width*.019,0,Math.PI*2);cx.fillStyle='#ffce85';cx.fill();cx.setLineDash([]);cx.lineWidth=3;cx.strokeStyle='#021526';cx.stroke()}
+ if(seam.length){
+  cx.setLineDash([]);
+  if(seam.length===2){
+   cx.beginPath();cx.moveTo(...seam[0]);cx.lineTo(...seam[1]);
+   cx.strokeStyle='#101414';cx.lineWidth=cv.width*.013;cx.stroke();
+   cx.strokeStyle='white';cx.lineWidth=cv.width*.006;cx.stroke();
+  }
+  for(const [x,y] of seam){
+   cx.beginPath();cx.arc(x,y,cv.width*.024,0,Math.PI*2);
+   cx.fillStyle='white';cx.fill();cx.lineWidth=cv.width*.006;cx.strokeStyle='#101414';cx.stroke();
+  }
+ }
+ if(!guided()||stage===3)for(let [x,y] of points){cx.beginPath();cx.arc(x,y,cv.width*(guided() ? .032 : .019),0,Math.PI*2);cx.fillStyle='#ffce85';cx.fill();cx.setLineDash([]);cx.lineWidth=3;cx.strokeStyle='#021526';cx.stroke()}
 }
 const rotation=el('rotation'),turnStatus=el('turnStatus');
 let turnVersion=0,turnQueue=Promise.resolve();
@@ -1098,7 +1465,7 @@ el('seatPreview').onclick=async()=>{
  seatPending=false;protect(locked);
  try{
   const frame=seatTarget;if(!frame)return;
-  const model=reference==='wall'?[cv.width,cv.height,sensor.mm,...sensor.down,...points.flat(),...seam.flat(),0,0,0,0,0].map(x=>Number(x.toFixed(7))).join(','):'';
+  const model=reference==='wall'&&sensor?[cv.width,cv.height,sensor.mm,...sensor.down,...points.flat(),...seam.flat(),0,0,0,0,0].map(x=>Number(x.toFixed(7))).join(','):'';
   offsetLabels();
   const reply=await post('frame:preview:'+frame+(model?':'+model:''),token);
   if(!reply.ok)throw Error('Check the dots and open Aster Home.');
@@ -1156,7 +1523,7 @@ function analyze(){
 }
 for(let id of ['choose','take'])el(id).onchange=async e=>{
  let file=e.target.files[0];if(!file)return;e.target.value='';
- clear();note.textContent='Checking the frame…';let u=URL.createObjectURL(file);
+ clear();if(guided())el('gHint').textContent='Checking the frame…';note.textContent='Checking the frame…';let u=URL.createObjectURL(file);
  try{
   let img=new Image();img.src=u;await img.decode();
   const scale=Math.min(1,1920/Math.max(img.naturalWidth,img.naturalHeight));
@@ -1173,21 +1540,23 @@ for(let id of ['choose','take'])el(id).onchange=async e=>{
   if(scanTime&&(scanTime.stamp!==a.stamp||dist(scanTime.tilt,a.tilt)>.8||scanTime.values.join()!=a.values.join())){scanTime=null;throw Error('Settings or tilt changed. Show the chart again.')}
   snap=a;
   points=detect(src)||[[.1,.18],[.9,.18],[.9,.82],[.1,.82]].map(([x,y])=>[x*cv.width,y*cv.height]);
+  if(guided()){step(3);return}
   el('capture').hidden=true;el('review').hidden=false;analyze();note.scrollIntoView({block:'center'})
- }catch(ex){el('upload').hidden=!scanTime;note.textContent=ex.message||'Try another photo.'}
+ }catch(ex){if(guided()){el('gHint').textContent='';el('gError').textContent=ex.message||'Try another photo.'}el('upload').hidden=!scanTime;note.textContent=ex.message||'Try another photo.'}
  finally{URL.revokeObjectURL(u)}
 };
 function xy(e){let r=cv.getBoundingClientRect();return [Math.max(0,Math.min(cv.width-1,(e.clientX-r.left)*cv.width/r.width)),Math.max(0,Math.min(cv.height-1,(e.clientY-r.top)*cv.height/r.height))]}
 cv.onpointerdown=e=>{if(!points||locked)return;
+ if(guided()&&stage!==3&&!(stage===4&&reference==='wall'))return;
  if(reference==='wall'&&seam.length===2)return;
  if(reference==='wall'&&seam.length<2){
   seam.push(xy(e));target();plot();protect(locked);
-  note.textContent=el('seatStatus').textContent;if(seam.length===2)el('seatPreview').scrollIntoView({block:'nearest'});return;
+  note.textContent=el('seatStatus').textContent;if(!guided()&&seam.length===2)el('seatPreview').scrollIntoView({block:'nearest'});return;
  }
  let a=xy(e),ds=points.map(p=>dist(p,a));
  if(Math.min(...ds)>cv.width*28/cv.getBoundingClientRect().width)return;
  seatPending=false;seatTarget=null;protect(locked);chosen=ds.indexOf(Math.min(...ds));cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(chosen<0||!src)return;points[chosen]=xy(e);result=null;plot()};
-cv.onpointerup=cv.onpointercancel=()=>{if(chosen<0)return;chosen=-1;if(src)analyze()};
+cv.onpointerup=cv.onpointercancel=()=>{if(chosen<0)return;chosen=-1;if(src){if(guided()){target();plot();guideState()}else analyze()}};
 })();
 </script>

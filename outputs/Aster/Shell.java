@@ -90,7 +90,7 @@ final class Shell {
             menu("Power","Standby","Keep your place.","Return home","Sleep projector");
             info="Sleep sends the Android standby key through the Mac. Use the physical power button to wake the projector. The fan and light follow the factory firmware.";break;
           case 14:
-            menu("System","Aster OS 6.8","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Recovery","Android settings","Factory settings");
+            menu("System","Aster OS 6.12","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Recovery","Android settings","Factory settings");
             if(d.lab)menu("System","Aster Lab","Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL,"Performance","Default Home","Manage apps","Android settings");
             ComponentName home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivity(h.getPackageManager());
             info=home!=null&&h.getPackageName().equals(home.getPackageName())?"Aster is your default Home. Press Home from any app to return.":"Choose Aster OS as the default Home to return here on startup.";

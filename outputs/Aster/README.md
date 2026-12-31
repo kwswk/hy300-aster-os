@@ -1,4 +1,4 @@
-# Aster OS 6.8 for the HY300 T08
+# Aster OS 6.12 for the HY300 T08
 
 ## Install on this Mac
 
@@ -8,13 +8,15 @@ Aster OS is a launcher and control interface over the existing Android firmware.
 
 ## Seat offset
 
-After saving a ceiling seam calibration, open Alignment → Adjust. The slider blends the wall normal at 0% with the sightline through the chart centre at 100%. Aster normalizes the blended direction and uses gravity to construct perpendicular horizontal and vertical axes. The percentage controls correction strength, not a physical distance. Horizontal and vertical offsets move the centre in 1280 × 720 projector pixels. Aster fits the largest 16:9 rectangle with a ten-pixel margin and maps the result back to the panel.
+After saving a ceiling seam calibration, open Alignment → Advanced controls → Adjust. The slider blends the wall normal at 0% with the sightline through the chart centre at 100%. Aster normalizes the blended direction and uses gravity to construct perpendicular horizontal and vertical axes. The percentage controls correction strength, not a physical distance. Horizontal and vertical offsets move the centre in 1280 × 720 projector pixels. Aster fits the largest 16:9 rectangle with a ten-pixel margin and maps the result back to the panel.
 
 Reset returns the sliders to the last saved values. In Home-only mode Save for Aster stores the geometry on the projector. On this calibrated T08, **Apply to all apps** maps the seat frame through the saved factory geometry in **Before all apps**. Aster drives the manual menu and verifies all eight offsets. Keep the projector still and avoid the remote until the grid returns. The hardware correction applies to Android apps. Aster skips its own saved transform while this profile is active. HDMI and protected playback need separate checks. Select **Before all apps** under Saved positions to restore the previous offsets and Home transform.
 
 This mode depends on the paired Mac helper and its calibrated profile pair. With no matching profiles, release previews the Home-only correction. Recalibrate after moving the projector or changing factory geometry.
 
-## Phone controls in 6.8
+## Phone controls in 6.12
+
+Tap the red power icon in the paired phone remote and confirm **Power off**. The Mac helper requests Android shutdown, including while another app is open. The phone confirms dispatch only. Use the physical button to turn the projector back on. The helper rejects power requests during calibration.
 
 These additions need the paired Mac helper. Tested with simulated responses only. Use a trusted private network. The remote uses plain HTTP. Keep passwords and codes out of both typing modes.
 
@@ -60,6 +62,22 @@ The page remembers pairing in that browser. The card should reappear about 32 se
 These remotes use local HTTP. Keep the PIN and network private. Phone.png is the separate legacy Mac-only remote with an embedded access key. Stop Remote.command turns off the Mac service and relay, independently of direct pairing. Never forward ports 5555, 8787 or 8788 to the internet. The helper is scoped to the projector address above. If that address changes, rescan the on-screen QR and update the Mac scripts. Keep the project folders together.
 
 ## Calibrate from your phone
+
+If Home already looks right and other apps look skewed, open **Calibrate → Saved → Save Aster Home layout**. Select the new position to transfer the saved Home shape to the projector. This shortcut appears only when a Home correction is available. If a corner exceeds the T08 travel limit of 250, the helper tries centred enlargements up to 25% and labels the saved position with the size change.
+
+For a new scan, open **Calibrate** on the phone remote with the Mac helper awake. No reset is needed for a new guided scan.
+
+1. Tap **Show chart** and wait for the blue border.
+2. Choose an original upright 1× photo from your seat. Include the ceiling seam above the chart. Choose the original iPhone JPEG so Aster can use gravity.
+3. Check the four yellow dots and drag any that miss the blue corners.
+4. Mark two widely separated points on the seam where the projection wall meets the ceiling. The seam can be far above the picture. Check the white line. **Mark again** resets both points. With iPhone sensor data, Aster corrects for camera perspective. **Photo only** matches the apparent seam slope without measuring wall level. If full wall alignment exceeds hardware travel, Aster previews the first fit in 5% steps toward the seat, up to 50%, and shows the mix before saving. If those fits fail, Aster can preview an **Approximate fit** within corner limits. Check the dashed outline before saving. Choose **From my seat** to skip the seam.
+5. Check the dashed preview, name your position and tap **Save**.
+
+**Saved** opens with the new position first. Tap **Select** to apply its stored hardware corners across apps. Wait for the grid before touching the remote. Saving alone leaves hardware unchanged. A changed tilt or display setting may require a fresh scan.
+
+### Advanced controls
+
+Open **Advanced controls** from step 1 for the previous manual workflow.
 
 1. Keep the Mac logged in and awake. Open Aster Home once after an update, refresh the phone remote and choose **Calibrate · 邊位修正**. Full remote should appear. If the address changes, use the QR shown on the projector. The legacy Mac-only remote has no camera controls.
 2. In **Adjust**, expand **Projector sensor** and wait for Stable. The X and Y readings are relative to the accelerometer mount. They detect tilt changes, including some bumps, while the panel is open. A match is a suggestion. The same tilt can occur at a different distance or direction.

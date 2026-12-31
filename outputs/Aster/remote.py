@@ -64,6 +64,7 @@ def idle_input():
         with lock:
             if fast.proc and time.monotonic()-fast.last>90:fast.close()
 threading.Thread(target=idle_input,daemon=True).start()
+power=controls.ProjectorPower(adb)
 class Relay(socketserver.StreamRequestHandler):
     def handle(self):
         self.connection.settimeout(3)
@@ -83,6 +84,14 @@ class Relay(socketserver.StreamRequestHandler):
                 else:
                     recovery.touch()
                     self.wfile.write(b'Recovery on while the Mac is awake')
+            return
+        if name=="poweroff":
+            # Never queue power-off behind calibration or a busy remote.
+            if not lock.acquire(blocking=False):return
+            try:
+                if optics.running:return
+                self.wfile.write(b'1' if power.request() else b'0')
+            finally:lock.release()
             return
         if name.startswith("cal:"):
             try:result=optics.handle(name[4:],lock)

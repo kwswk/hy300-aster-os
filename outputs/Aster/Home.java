@@ -69,6 +69,10 @@ public class Home extends Activity {
         return i.getBooleanExtra("grid",false)?2:p==3||p==4||p==7||p==8||p==9?p:0;
     }
     Shell shell; Deck deck;
+    @Override public void dump(String prefix,java.io.FileDescriptor fd,java.io.PrintWriter out,String[] args){
+        super.dump(prefix,fd,out,args);
+        if(deck!=null)out.println(prefix+"AsterHomeCorners="+deck.homeCorners());
+    }
     public void onCreate(Bundle b){
         super.onCreate(b);
         deck=new Deck();shell=new Shell(this);
@@ -500,6 +504,28 @@ public class Home extends Activity {
             Matrix matrix=new Matrix();
             float[] src={0,0,1280,0,1280,720,0,720};
             return matrix.setPolyToPoly(src,0,dst,0,4)?matrix:null;
+        }
+        // Map the saved launcher canvas into chart coordinates, excluding
+        // temporary previews. Hardware correction is applied downstream.
+        String homeCorners(){
+            if(hardwareSeat)return "";
+            Matrix m=frameMatrix(savedFrame);
+            if(m!=null)m.preScale(savedFit/100f,savedFit/100f,640,360);
+            else{
+                if(savedFit==100&&savedAngle==0)return "";
+                m=new Matrix();
+                m.setRotate(savedAngle/10f,640,360);
+                float scale=Math.min(savedFit/100f,rotationLimit(savedAngle,1280,720));
+                m.preScale(scale,scale,640,360);
+            }
+            float[] corners={0,0,1280,0,1280,720,0,720};
+            m.mapPoints(corners);
+            StringBuilder out=new StringBuilder();
+            for(float v:corners){
+                if(out.length()>0)out.append(',');
+                out.append(Math.round(v));
+            }
+            return out.toString();
         }
         void previewFrame(String frame,String model){
             if(frameMatrix(frame)==null)return;

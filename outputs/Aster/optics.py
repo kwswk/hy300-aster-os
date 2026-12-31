@@ -38,16 +38,29 @@ def store(db):
     os.replace(tmp,DATA)
 def bound(v):
     # T08 manual editor caps opposing offsets at 500 thousandths.
-    # Retain at least 55% of each edge and cap each single inset at 30%.
-    return (len(v)==8 and all(type(i)==int and 0<=i<=300 for i in v)
+    # Retain at least 55% of each edge and cap each inset at 25% (T08 stops at 250).
+    return (len(v)==8 and all(type(i)==int and 0<=i<=250 for i in v)
             and all(v[a]+v[b]<=450 for a,b in [(0,2),(4,6),(1,7),(3,5)]))
 
-def compose(base,frame):
+def compose(base,frame,*,guided=False):
     """Compose the native panel homography with Aster's 1280x720 frame."""
-    if not bound(base) or len(frame)!=8 or any(type(n)!=int or not 0<=n<=(720 if i%2 else 1280) for i,n in enumerate(frame)):
+    # A new guided fit can reclaim space outside the old chart. Always
+    # validate the resulting physical corners against the same travel limits.
+    def valid(i,n):
+        size=720 if i%2 else 1280
+        margin=size//2 if guided else 0
+        return type(n)==int and -margin<=n<=size+margin
+    if not bound(base) or len(frame)!=8 or not all(valid(i,n) for i,n in enumerate(frame)):
         raise ValueError('Invalid seat frame')
     a,b,c,d,e,f,g,h=base
     c,e,f,h=1000-c,1000-e,1000-f,1000-h
+    mapped=map_quad([a,b,c,d,e,f,g,h],frame)
+    out=[1000-n if i in (2,4,5,7) else n for i,n in enumerate(mapped)]
+    if not bound(out):raise ValueError('Outside projector travel. Reduce the offset.')
+    return out
+
+def map_quad(quad,frame):
+    a,b,c,d,e,f,g,h=quad
     dx,dy=c-e,d-f
     ex,ey=g-e,h-f
     det=dx*ey-dy*ex
@@ -61,9 +74,20 @@ def compose(base,frame):
         if z<.01:raise ValueError('Invalid seat perspective')
         u=round((a+x*(c-a+c*j)+y*(g-a+g*k))/z)
         v=round((b+x*(d-b+d*j)+y*(h-b+h*k))/z)
-        out.extend((1000-u if i in (1,2) else u,1000-v if i>=2 else v))
-    if not bound(out):raise ValueError('Outside projector travel. Reduce the offset.')
+        out.extend((u,v))
     return out
+
+def fit_plan(base,frame):
+    # Scale in content space before projecting, to preserve centre, aspect
+    # and perspective if a saved launcher layout is slightly too small.
+    for percent in range(26):
+        x,y=6.4*percent,3.6*percent
+        scaled=map_quad(frame,[-x,-y,1280+x,-y,1280+x,720+y,-x,720+y])
+        try:
+            return compose(base,scaled,guided=True),percent
+        except ValueError:
+            if percent==25:raise ValueError('Check the dots or aim closer to the centre and rescan.')
+
 def handle(key,lock):
     global message,running
     key,_,detail=key.partition(';')
@@ -81,6 +105,35 @@ def handle(key,lock):
             store(db)
         if key=='read':
             return dict(busy=False,message=message,values=v,tilt=t,moving=moving,profiles=db,display=ctx,stamp=stamp)
+        if key.startswith('plan:'):
+            # Save a proposal only. The calibration chart bypasses Home's own
+            # transform, so compose with the physical corners at capture time.
+            _,encoded,snap,coords,tilt,tag=key.split(':')
+            name=bytes.fromhex(encoded).decode().strip()
+            if not name.isprintable() or not 1<=len(name)<=30:
+                raise ValueError('Enter a position name up to 30 characters.')
+            if len(db)>=24:raise ValueError('Remove a saved position first.')
+            if any(z['name'].casefold()==name.casefold() for z in db.values()):
+                raise ValueError('Pick another name. This position already exists.')
+            angles=list(map(float,tilt.split(',')))
+            if (len(angles)!=2 or not all(map(math.isfinite,angles)) or moving or
+                    distance(t,angles)>.8 or tag!=stamp or snap!=','.join(map(str,v))):
+                raise ValueError('Projector changed. Start again with a new photo.')
+            if ctx['auto'] is True:raise ValueError('Turn off automatic keystone first.')
+            frame=list(map(int,coords.split(',')))
+            pts=list(zip(frame[::2],frame[1::2]))
+            if len(frame)!=8:raise ValueError('Check the four corners.')
+            for i,(x,y) in enumerate(pts):
+                u,w=pts[(i+1)%4]
+                a,b=pts[(i+2)%4]
+                if (u-x)*(b-y)-(w-y)*(a-x)<160000:raise ValueError('Check the four corners.')
+            target,growth=fit_plan(v,frame)
+            ident=os.urandom(6).hex()
+            db[ident]=dict(name=name,values=target,tilt=t,detail=detail,display=ctx,guided=True)
+            if growth:db[ident]['seat']=f'{growth}% larger to fit'
+            store(db)
+            message='Position saved. Select it to apply.'
+            return dict(busy=False,message=message,saved=ident)
         if key.startswith('save:'):
             encoded,_,seat=key[5:].partition(':')
             name=bytes.fromhex(encoded).decode().strip()
@@ -122,13 +175,18 @@ def handle(key,lock):
                 mismatch=projection.conflict(profile,ctx)
                 if mismatch:raise ValueError('Check '+', '.join(mismatch)+' before restoring this position.')
                 target=profile['values']
+                if profile.get('guided'):
+                    if key!='restore:undo' and distance(t,profile['tilt'])>.8:
+                        raise ValueError('Projector tilt changed. Return it to its saved position or start a new scan.')
+                    updated=dict(profile,source=key[8:])
             if not bound(target) or not bound(v):raise ValueError('Offsets outside supported range')
-            tuning=detail if updated or key.startswith('apply:') else db[key[8:]].get('detail','')
+            tuning=detail if key.startswith('system:') or key.startswith('apply:') else db[key[8:]].get('detail','')
             if not re.fullmatch('[0-9]{144}|',tuning):raise ValueError('Invalid profile')
-            if target==v and tuning==detail:return dict(message='Already aligned to these values',busy=False)
+            if target==v and tuning==detail and not updated:return dict(message='Already aligned to these values',busy=False)
             db['undo']=dict(name="Undo last adjustment",values=v,tilt=t,detail=detail,display=ctx)
             if v==db.get('allapps',{}).get('values'):
                 db['undo']['model']=db['allapps'].get('model')
+                if db['allapps'].get('guided'):db['undo']['guided']=True
             if key=='restore:undo' and profile.get('model'):
                 updated=dict(profile,name='All apps · Side seat')
             store(db)
